@@ -916,7 +916,7 @@ below the tree. The two views are cross-linked: every tile reaches its scroll en
 every scroll entry reaches its tile, and one search covers both. Completion claims are submitted by visitors with evidence links and are stored as
 claims, not verdicts. The tree's data, validator, layout data, and worked logic live in the
 singularity-watch repository (tech-tree/).
-<span class="stamp">One-plane layout · EE 1552</span> · <a href="/">Back to Singularity Watch</a>.</footer>
+<span class="stamp">One-plane layout · EE 1554</span> · <a href="/">Back to Singularity Watch</a>.</footer>
 
 <script>
 "use strict";
@@ -941,14 +941,17 @@ function win(n) { return n.start === n.end ? String(n.start) : n.start + '–' +
 
 // ---------- era jumps: one plane, so the era buttons fly the camera
 // to that era's stretch of the plane. A jump FRAMES its era: the
-// scale is chosen so the era's full tile extent sits inside the
-// frame with padding, centered on the extent's center. (The EE 1548
-// jump centered on the tiles' centroid at max(camera, 0.55) instead:
-// the centroid is not the extent's center — Era III's is 56 world
-// units above it — and an era's extent at 0.55 can be taller than
-// the frame — Era III's is 1640 world units = 902 screen px — so
-// its top row settled clipped at the frame's top edge, headings
-// cut. Found by the coordinator's live browser pass, EE 1550.)
+// era's full column span sits inside the frame with padding,
+// centered on the extent's center, at a scale that reads as being
+// AT the era (the readable-jump floor in frameRect — fitting the
+// full extent alone lands the tall eras at whole-plan scale; see
+// frameRect's note). (The EE 1548 jump centered on the tiles'
+// centroid at max(camera, 0.55) instead: the centroid is not the
+// extent's center — Era III's is 56 world units above it — and an
+// era's extent at 0.55 can be taller than the frame — Era III's is
+// 1640 world units = 902 screen px — so its top row settled
+// clipped at the frame's top edge, headings cut. Found by the
+// coordinator's live browser pass, EE 1550.)
 // Era extents are a pure function of the layout data, like tile
 // rectangles: min/max over the era's tiles.
 var ERA_RECT = {};
@@ -962,13 +965,35 @@ for (var ek in LAYOUT) {
   if (EL.y + METRICS.tileH > ER.y1) ER.y1 = EL.y + METRICS.tileH;
 }
 var FRAME_PAD = 28;   // screen px of breathing room around a framed extent
+var JUMP_MIN = 0.6;   // readable-jump floor: focusTile's landing scale
 function frameRect(r, animate) {
   if (!vp || !vp.el.clientWidth || !vp.el.clientHeight) return;
   ensureFit();
   var vw = vp.el.clientWidth, vh = vp.el.clientHeight;
-  var s = Math.min((vw - 2 * FRAME_PAD) / (r.x1 - r.x0),
-                   (vh - 2 * FRAME_PAD) / (r.y1 - r.y0));
+  var sW = (vw - 2 * FRAME_PAD) / (r.x1 - r.x0);
+  var s = Math.min(sW, (vh - 2 * FRAME_PAD) / (r.y1 - r.y0));
   s = Math.min(1, Math.max(VPMIN, s));   // framing never magnifies past 1:1
+  // Readable-jump floor (EE 1553). Fitting a tall era's FULL extent
+  // into a wide, short frame is height-bound: at desktop sizes the
+  // full-extent scales for Eras I–IV are 0.30–0.54, at or barely
+  // above whole-plan fit (0.31), so the settled view still showed
+  // most of the plane and the jump did not read as framing the
+  // era. The coordinator's real-client verification failed on
+  // exactly that in three rounds (EE 1548/1550/1552) — while a
+  // real-browser reproduction (headless Chromium, real input
+  // events, the coordinator's own click sequence, EE 1553) proved
+  // the full-extent camera was computed AND rendered exactly as
+  // intended, every era, every time: live ERA_RECT identical to
+  // the layout data, no exceptions, settled transform == camera
+  // object from +50 ms on. The defect was in this framing intent,
+  // not its execution. A jump now lands at the larger of the
+  // full-extent scale and JUMP_MIN — the same 0.6 focusTile
+  // raises a far-out selection jump to — but never past the width
+  // fit, so the era's column span always sits inside the frame
+  // with padding; a tall era's vertical overflow is centered
+  // (equal crop above and below, a short pan away).
+  var sFloor = Math.min(JUMP_MIN, sW);
+  if (s < sFloor) s = sFloor;
   // Clamp-verified (EE 1552): applyCam runs every camera through
   // clampCam, whose job is keeping the plane reachable — never
   // reframing a targeted jump. Shrink the scale until the clamp is
@@ -1001,19 +1026,19 @@ function markEra(era) {
 function jumpToEra(era, btn) {
   var r = ERA_RECT[era];
   if (!r || !vp) return;
-  // Land instantly, never animated (EE 1552). The EE 1550 fix was
-  // verified by a simulation whose stub viewport has no CSS
-  // transition: it asserted on the camera OBJECT after applyCam,
-  // which is the transition's destination. In a real client the
-  // rendered transform is the 0.38s .anim transition TOWARD that
-  // object, and the coordinator's re-pass caught it mid-flight —
-  // repeated era clicks restart the transition from wherever it
-  // had reached, so the wide middle eras (targets s 0.33–0.54 at
-  // desktop sizes, close to whole-plan fit at 0.286) read as
-  // whole-plan fit, shifted, while narrow Era V (0.66–0.72) read
-  // framed even mid-flight. focusTile already landed instantly
-  // for exactly this reason; era jumps now follow the same rule,
-  // so the rendered state and the camera object are one state.
+  // Land instantly, never animated (EE 1552; kept in EE 1553).
+  // The EE 1552 pass attributed the coordinator's mid-flight
+  // readings to the 0.38s .anim transition; the EE 1553
+  // real-browser reproduction — clicks dispatched as real input
+  // events, including 250 ms after an animated fit, with the
+  // computed transform sampled from +50 ms — did NOT reproduce
+  // that: an instant jump snaps correctly even mid-transition,
+  // and the settled state equalled the camera object in every
+  // trial. Instant landing stays (the rendered state and the
+  // camera object are one state, as with focusTile), but the
+  // record should not keep a disproven cause: the recurring
+  // failure was the framing intent — see frameRect's EE 1553
+  // note.
   frameRect(r, false);
   if (btn) markNav(btn);
 }
