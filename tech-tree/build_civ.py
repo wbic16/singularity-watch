@@ -1,19 +1,20 @@
 #!/usr/bin/env python3
-"""Build the Civ III F6 rendering of the frozen Kardashev 2.0 Tech Tree.
+"""Build the Kardashev 2.0 Tech Tree page (Civ III lineage, now one plane).
 
-Reads the FROZEN tree.json (sha256 b8406ab2…, asserted) and layout.json
-(from layout_civ.py — tile placement as data alongside the graph, the
-graph itself untouched) and writes page-civ/index.html:
+Reads tree.json (the 2 kW successor of the frozen tree, sha256
+d6553d63…, asserted; graph identical to the freeze) and layout.json
+(from layout_plane.py — single-plane tile placement as data alongside
+the graph, the graph itself untouched) and writes page-civ/index.html:
 
-- one panel per era, like the Civ III science advisor's era screens;
-- the 50 anchors as TILES, placed left->right by dependency depth,
-  row-ordered by barycenter against their prerequisite neighbours so
-  related technologies sit adjacent;
-- prerequisite arrows drawn tile->tile inside each panel (SVG, drawn
-  by JS from the live DOM so they track the real tile positions);
-- cross-era prerequisites as edge markers on the tiles (Civ III shows
-  them at panel edges): an outbound chip on the source tile, an
-  inbound chip on the target, each jumping to the other panel;
+- ONE plane holding all five eras: the 50 anchors as TILES in bands
+  of equivalent complexity (columns = dependency depth over the full
+  anchor graph), tracking left -> right from the foundations to the
+  endpoint, row-ordered by barycenter against their prerequisite
+  neighbours so related technologies sit adjacent;
+- every prerequisite arrow drawn tile->tile on the plane (93 edges,
+  in-era and cross-era alike; SVG in world coordinates);
+- one zoom/pan viewport over the plane; era buttons fly the camera
+  to an era's stretch of it;
 - tile click opens a detail drawer: full criterion, coordinate,
   unlocks, prereqs/dependents (clickable), the anchor's decomposition
   subs, and the evidence-claim form for the node (and each sub).
@@ -57,6 +58,25 @@ an enhancement layer: without JS the page renders exactly the static
 grid + scroll it did before (the .vp-live class, added by the page
 script per panel as it initializes, is what turns clipping and
 transforms on).
+
+Single-plane pass (2026-11-29, Will: "too tall - flow all eras into
+one view that tracks left to right in bands of equivalent
+complexity"): the five stacked era viewports are replaced by ONE
+viewport over ONE world plane. Columns are dependency depth over the
+FULL anchor graph (layout_plane.py — the bands of equivalent
+complexity), so the plan tracks left -> right from the foundations to
+the Kardashev endpoint; eras flow across the bands and are carried as
+tile chips, axis range bars, and camera jump buttons instead of
+separate panels. Every anchor prerequisite edge is now drawn (93:
+the 48 in-era plus the 45 cross-era that used to ride tiles as
+chips — the chips retire; the drawer's Depends-on/Required-by links
+keep the same information one click away). Tiles are uniform
+248x304 cells (cross-chip removal shrank the worst tile's estimated
+content to ~287px), placed absolutely at world coordinates that are
+a pure function of layout.json. The plane is 4324x2392 — wide and
+comparatively short, where the stacked era worlds were tall. The
+static leg is unchanged in spirit: without JS the plane renders as
+one wide readable grid the page can scroll horizontally.
 """
 import hashlib
 import html
@@ -65,11 +85,13 @@ import time
 from pathlib import Path
 
 import build_page  # theme_blocks + fmt_w (its main() is __main__-guarded)
-import layout_civ
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "page-civ" / "index.html"
-FROZEN_SHA = layout_civ.FROZEN_SHA
+# The frozen graph the retired per-era layout (layout_civ.py) was
+# computed over; the single-plane layout (layout_plane.py) is computed
+# over the successor below, whose graph is identical in content.
+FROZEN_SHA = "b8406ab2280b521d4d30aaeb83ad0390edd6f2ae83450f2512983ae83ca2cba5"
 # Successor to the freeze: identical graph, power_model seed changed
 # 4 kW -> 2 kW by Will Prime's directed decision (2026-11-29 01:04 CST,
 # "Pick 2 kilowatts as the 2027 baseline."), applied by apply_seed.py.
@@ -91,9 +113,11 @@ def main():
     assert hashlib.sha256(raw).hexdigest() == TREE_SHA, "tree.json not the successor"
     tree = json.loads(raw)
     layout = json.loads((HERE / "layout.json").read_text())
-    # layout was computed over the frozen graph; the successor's graph
-    # is byte-identical (only power_model changed), so it still holds.
-    assert layout["source_tree_sha256"] == FROZEN_SHA
+    # Single-plane layout, computed by layout_plane.py over THIS tree
+    # (the successor's graph; only power_model differs from the freeze).
+    assert layout["model"] == "single-plane", "layout.json is not the single-plane layout"
+    assert layout["source_tree_sha256"] == TREE_SHA
+    assert len(layout["edges"]) == 93, "expected all 93 anchor edges drawn"
     nodes = tree["nodes"]
     by_id = {n["id"]: n for n in nodes}
     dependents = {n["id"]: [] for n in nodes}
@@ -101,51 +125,44 @@ def main():
         for p in n["prereqs"]:
             dependents[p].append(n["id"])
     tiles = layout["tiles"]
-    cross_out, cross_in = {}, {}
-    for e in layout["edges_cross"]:
-        cross_out.setdefault(e["from"], []).append(e)
-        cross_in.setdefault(e["to"], []).append(e)
 
-    # ---- viewport cell metrics: uniform tiles make every tile's world
-    # rectangle a pure function of the layout data (see module docstring).
-    TILE_W, TILE_H, GAP_X, GAP_Y, PAD = 248, 456, 64, 34, 10
+    # ---- cell metrics come from the layout data itself: uniform tiles
+    # make every tile's world rectangle a pure function of layout.json.
+    M = layout["metrics"]
+    TILE_W, TILE_H = M["tileW"], M["tileH"]
+    GAP_X, GAP_Y, PAD, AXIS_H = M["gapX"], M["gapY"], M["pad"], M["axisH"]
+    WORLD = layout["world"]
 
     def est_tile_h(n):
         """Conservative rendered-height estimate (px) for one tile's
-        content under the page's CSS, used to prove TILE_H fits."""
+        content under the page's CSS, used to prove TILE_H fits.
+        (Cross-era chips retired in the single-plane pass — every edge
+        is drawn now — and an era chip joins the chips row.)"""
         import math
         subs = [s for s in nodes if s.get("part_of") == n["id"]]
         head = 26 * max(1, math.ceil(len(n["name"]) / 16))
         unl = 7 + 22.5 * min(4, max(1, math.ceil(len(n["unlocks"]) / 29)))
         cw = len(n["grounding"]) * 6.5 + 22 + (55 if n["spine"] else 72)
+        cw += len(f"Era {ROMAN[n['era']]}") * 6.5 + 22
         if n.get("power_w"):
             cw += len(build_page.fmt_w(n["power_w"])) * 6.5 + 22
         if n.get("progress"):
             cw += 95
         chips = 5 + 25 * max(1, math.ceil(cw / 215))
         sub = 23 if subs else 0
-        xc = len(cross_out.get(n["id"], [])) + len(cross_in.get(n["id"], []))
-        xch = (7 + 31 * xc) if xc else 0
-        return 24 + head + unl + chips + sub + xch + 32
+        return 24 + head + unl + chips + sub + 32
 
     for n in nodes:
         if not n.get("part_of"):
             est = est_tile_h(n)
             assert est <= TILE_H - 8, f"tile {n['id']} est {est}px exceeds cell {TILE_H}px"
 
-    def world_size(era_id):
-        mem = [tiles[n["id"]] for n in nodes
-               if n["era"] == era_id and not n.get("part_of")]
-        cols = max(t["col"] for t in mem)
-        rows = max(t["row"] for t in mem)
-        return (2 * PAD + cols * TILE_W + (cols - 1) * GAP_X,
-                2 * PAD + rows * TILE_H + (rows - 1) * GAP_Y, cols, rows)
-
     def esc(s):
         return html.escape(str(s))
 
     def chips_for(n):
-        chips = [f'<span class="chip ground-{n["grounding"]}">{n["grounding"]}</span>',
+        chips = [f'<span class="chip era">Era {ROMAN[n["era"]]}</span>',
+                 f'<span class="chip ground-{n["grounding"]}">{n["grounding"]}</span>',
                  f'<span class="chip {"spine" if n["spine"] else "branch"}">'
                  f'{"spine" if n["spine"] else "branch"}</span>']
         if n.get("power_w"):
@@ -154,68 +171,74 @@ def main():
             chips.append(f'<span class="chip prog">{n["progress"]["pct"]}% built</span>')
         return " ".join(chips)
 
-    def cross_chips(nid):
-        out = []
-        for e in cross_out.get(nid, []):
-            t = by_id[e["to"]]
-            out.append(f'<button type="button" class="xchip out" data-xjump="{e["to"]}" '
-                       f'title="Unlocks, in {ROMAN[e["to_era"]]}: {esc(t["name"])}">'
-                       f'→ Era {ROMAN[e["to_era"]]}: {esc(t["name"])}</button>')
-        for e in cross_in.get(nid, []):
-            s = by_id[e["from"]]
-            out.append(f'<button type="button" class="xchip in" data-xjump="{e["from"]}" '
-                       f'title="Requires, from {ROMAN[e["from_era"]]}: {esc(s["name"])}">'
-                       f'← Era {ROMAN[e["from_era"]]}: {esc(s["name"])}</button>')
-        return f'<div class="xchips">{"".join(out)}</div>' if out else ""
-
     def tile(n):
         t = tiles[n["id"]]
         subs = [s for s in nodes if s.get("part_of") == n["id"]]
         subnote = f'<div class="subnote">{len(subs)} steps beneath ▸</div>' if subs else ""
         return f"""<article class="tile" id="node-{n['id']}" data-node="{n['id']}"
-  style="grid-column:{t['col']};grid-row:{t['row']}" tabindex="0" role="button"
+  style="left:{t['x']}px;top:{t['y']}px" tabindex="0" role="button"
   aria-label="{esc(n['name'])}">
   <div class="tilehead"><h3>{esc(n['name'])}</h3><span class="window">{window_s(n)}</span></div>
   <p class="unlocks">{esc(n['unlocks'])}</p>
-  <p class="chips">{chips_for(n)}</p>{subnote}{cross_chips(n['id'])}
+  <p class="chips">{chips_for(n)}</p>{subnote}
   <button type="button" class="scrollbtn" data-scrolljump="{n['id']}"
     title="Jump to this step's entry in the 1D scroll below">Read in the scroll ↓</button>
   <span class="claimdot" data-claimdot="{n['id']}" hidden>● claimed</span>
 </article>"""
 
-    panels = []
-    for era in tree["eras"]:
-        mem = [n for n in nodes if n["era"] == era["id"] and not n.get("part_of")]
-        mem.sort(key=lambda n: (tiles[n["id"]]["col"], tiles[n["id"]]["row"]))
-        ncol = max(tiles[n["id"]]["col"] for n in mem)
-        ww, wh, _, _ = world_size(era["id"])
-        panels.append(f"""<section class="erapanel" id="panel-{era['id']}" data-era="{era['id']}">
-<div class="sechead"><div class="eyebrow">{esc(era['window'])}</div>
-<h2>{esc(era['name'])}</h2></div>
-<p class="note">{esc(era['blurb'])}</p>
-<div class="viewport" data-viewport="{era['id']}" tabindex="0"
-  aria-label="Era viewport — drag to pan, scroll to zoom, arrow keys pan, 0 resets the view">
-<div class="world" data-world="{era['id']}" style="width:{ww}px;height:{wh}px">
-<div class="stage" data-stage="{era['id']}"
-  style="width:{ww}px;height:{wh}px;grid-template-columns:repeat({ncol},248px);grid-auto-rows:{TILE_H}px">
-<svg class="arrows" data-arrows="{era['id']}" width="{ww}" height="{wh}"
+    # ---- the single plane: band shading + depth labels + era range
+    # bars live in the axis strip at the top of the world; tiles sit at
+    # their layout coordinates beneath it.
+    ww, wh = WORLD["w"], WORLD["h"]
+    axis = []
+    for b in layout["bands"]:
+        if b["depth"] % 2 == 0:
+            axis.append(f'<div class="bandshade" style="left:{b["x"]}px;'
+                        f'width:{b["w"]}px"></div>')
+        axis.append(f'<div class="bandlabel" style="left:{b["x"]}px;'
+                    f'width:{b["w"]}px;top:{PAD + AXIS_H - 18}px">'
+                    f'depth {b["depth"]}</div>')
+    for i, era in enumerate(tree["eras"]):
+        e = layout["eras"][era["id"]]
+        top = PAD + 2 + (i % 2) * 24
+        axis.append(f'<div class="erabar" style="left:{e["x0"]}px;top:{top}px;'
+                    f'width:{e["x1"] - e["x0"]}px">Era {ROMAN[era["id"]]} · '
+                    f'{esc(era["window"])} · {e["count"]} steps</div>')
+    mem = [n for n in nodes if not n.get("part_of")]
+    mem.sort(key=lambda n: (tiles[n["id"]]["x"], tiles[n["id"]]["y"]))
+    panels = [f"""<section class="plane" id="plane">
+<div class="sechead"><div class="eyebrow">THE PLAN — ONE PLANE, LEFT → RIGHT</div>
+<h2>Foundations at the left, the endpoint at the right</h2></div>
+<p class="note">Every era flows into this one view. Columns are bands of equivalent
+complexity — dependency depth over the whole tree — so the plan tracks left → right
+from the foundations (depth 0) to the Kardashev endpoint (depth {layout['depth_max']}).
+The bars at the top show where each era lives along that climb; every prerequisite
+arrow is drawn, within eras and across them alike. Drag to pan, scroll or pinch to
+zoom; the era buttons above fly the camera to that era's stretch of the plane, and
+Fit frames the whole plan at once.</p>
+<div class="viewport" data-viewport="plane" tabindex="0"
+  aria-label="Plan viewport — drag to pan, scroll to zoom, arrow keys pan, 0 resets the view">
+<div class="world" data-world="plane" style="width:{ww}px;height:{wh}px">
+<div class="stage" data-stage="plane" style="width:{ww}px;height:{wh}px">
+{''.join(axis)}
+<svg class="arrows" data-arrows="plane" width="{ww}" height="{wh}"
   viewBox="0 0 {ww} {wh}" aria-hidden="true"></svg>
 {''.join(tile(n) for n in mem)}
 </div></div>
-<div class="vcontrols" data-vcontrols="{era['id']}">
+<div class="vcontrols" data-vcontrols="plane">
 <button type="button" data-vp="zin" aria-label="Zoom in">+</button>
 <button type="button" data-vp="zout" aria-label="Zoom out">−</button>
-<button type="button" data-vp="fit" aria-label="Fit the whole era in the viewport">Fit</button>
+<button type="button" data-vp="fit" aria-label="Fit the whole plan in the viewport">Fit</button>
 <button type="button" data-vp="reset" aria-label="Reset view to 100 percent">1:1</button>
 </div>
 <div class="vhint">Drag to pan · scroll to zoom · arrow keys pan · +/− zoom · 0 resets</div>
 </div>
-</section>""")
+</section>"""]
 
-    tabs = "".join(
-        f'<button type="button" class="eratab" data-era-tab="{e["id"]}">'
+    tabs = '<button type="button" class="eratab on" data-plan-fit>Whole plan — fit</button>'
+    tabs += "".join(
+        f'<button type="button" class="eratab" data-era-jump="{e["id"]}">'
         f'Era {ROMAN[e["id"]]} · {esc(e["window"])}</button>' for e in tree["eras"])
-    tabs += '<button type="button" class="eratab" data-era-tab="all">All eras</button>'
 
     # ---- endpoint + spine + 1D sections (carried from the frozen build)
     ep = tree["endpoint"]
@@ -290,14 +313,12 @@ views at once.</p>
         "dependents": dependents[n["id"]],
         "subs": [s["id"] for s in nodes if s.get("part_of") == n["id"]],
     } for n in nodes}
-    layout_js = {tid: {"era": t["era"], "col": t["col"], "row": t["row"]}
+    layout_js = {tid: {"era": t["era"], "x": t["x"], "y": t["y"],
+                       "col": t["col"], "row": t["row"], "depth": t["depth"]}
                  for tid, t in tiles.items()}
-    world_js = {}
-    for era in tree["eras"]:
-        ww, wh, cols, rows = world_size(era["id"])
-        world_js[era["id"]] = {"w": ww, "h": wh, "cols": cols, "rows": rows}
+    world_js = {"w": WORLD["w"], "h": WORLD["h"], "eras": layout["eras"]}
     metrics_js = {"tileW": TILE_W, "tileH": TILE_H, "gapX": GAP_X,
-                  "gapY": GAP_Y, "pad": PAD}
+                  "gapY": GAP_Y, "pad": PAD, "axisH": AXIS_H}
     ee = ee_now()
     page = TEMPLATE.replace("__THEMES__", build_page.theme_blocks())
     page = page.replace("__SUBTITLE__", esc(tree["subtitle"]))
@@ -307,7 +328,7 @@ views at once.</p>
     page = page.replace("__SPINE__", spine_html)
     page = page.replace("__ONED__", oned_html)
     page = page.replace("__DATA_JSON__", json.dumps(data))
-    page = page.replace("__EDGES_JSON__", json.dumps(layout["edges_in"]))
+    page = page.replace("__EDGES_JSON__", json.dumps(layout["edges"]))
     page = page.replace("__LAYOUT_JSON__", json.dumps(layout_js))
     page = page.replace("__WORLD_JSON__", json.dumps(world_js))
     page = page.replace("__METRICS_JSON__", json.dumps(metrics_js))
@@ -322,7 +343,9 @@ views at once.</p>
                   "__METRICS_JSON__", "__TILEH__", "__PAGE_JS__", "__EE__"):
         assert token not in page, f"unsubstituted placeholder {token}"
     assert page.count("addEventListener") >= 10, "page script looks truncated"
-    assert page.count('data-viewport=') == 5, "viewport count != 5"
+    assert page.count('<div class="viewport" data-viewport=') == 1, \
+        "viewport count != 1 (single plane)"
+    assert page.count('data-era-jump=') == 5, "era jump button count != 5"
     assert page.count('class="tile"') == 50, "tile count != 50"
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(page)
@@ -336,7 +359,7 @@ TEMPLATE = r"""<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Kardashev 2.0 Tech Tree — Singularity Watch</title>
-<meta name="description" content="The backstory of The Exocortex of 2130 as a Civ III-style tech tree: 232 steps in five eras, tiles laid out by dependency, prerequisite arrows, and community completion claims submitted with evidence.">
+<meta name="description" content="The backstory of The Exocortex of 2130 as a tech tree on one plane: 232 steps in five eras flowing left to right in bands of equivalent complexity, every prerequisite arrow drawn, and community completion claims submitted with evidence.">
 <script>
 try { var t = localStorage.getItem('sw-theme');
   if (!t) t = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
@@ -370,30 +393,38 @@ a { color:var(--link); } a:hover { color:var(--linkhover); }
 .eratab.on { background:var(--accent); color:var(--accentfg); border-color:var(--accent); font-weight:700; }
 .viewport { overflow-x:auto; padding:6px 2px 14px; position:relative; }
 .world { position:relative; }
-.erapanel.vp-live .viewport { overflow:hidden; height:min(76vh,760px); padding:0;
+.plane.vp-live .viewport { overflow:hidden; height:min(76vh,760px); padding:0;
   border:1px solid var(--line); border-radius:12px; cursor:grab; touch-action:none; }
-.erapanel.vp-live .viewport.grabbing { cursor:grabbing; }
-.erapanel.vp-live .viewport:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
-.erapanel.vp-live .world { position:absolute; left:0; top:0; transform-origin:0 0; will-change:transform; }
+.plane.vp-live .viewport.grabbing { cursor:grabbing; }
+.plane.vp-live .viewport:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+.plane.vp-live .world { position:absolute; left:0; top:0; transform-origin:0 0; will-change:transform; }
 .world.anim { transition:transform .38s cubic-bezier(.2,.7,.25,1); }
 .vcontrols { display:none; }
-.erapanel.vp-live .vcontrols { display:flex; gap:6px; position:absolute; top:10px; right:10px; z-index:6; }
+.plane.vp-live .vcontrols { display:flex; gap:6px; position:absolute; top:10px; right:10px; z-index:6; }
 .vcontrols button { background:var(--input); color:var(--fg); border:1px solid var(--line);
   border-radius:8px; min-width:38px; height:38px; padding:0 10px; cursor:pointer; font:inherit; font-size:1.05em; }
 .vcontrols button:hover { border-color:var(--accent); }
 .vhint { display:none; }
-.erapanel.vp-live .vhint { display:block; position:absolute; left:10px; bottom:8px; z-index:6;
+.plane.vp-live .vhint { display:block; position:absolute; left:10px; bottom:8px; z-index:6;
   color:var(--dim); font-size:.82em; background:var(--bg); padding:2px 8px; border-radius:999px;
   border:1px solid var(--line); opacity:.92; pointer-events:none; }
-.stage { display:grid; gap:34px 64px; position:relative; padding:10px; }
+.stage { position:relative; }
+.bandshade { position:absolute; top:0; bottom:0; background:var(--ctabg); opacity:.45; }
+.bandlabel { position:absolute; text-align:center; color:var(--dim); font-size:.78em;
+  letter-spacing:.08em; }
+.erabar { position:absolute; height:20px; border:1px solid var(--accent); border-radius:999px;
+  color:var(--accent); font-size:.78em; line-height:20px; padding:0 10px; white-space:nowrap;
+  overflow:hidden; background:var(--bg); opacity:.92; }
 svg.arrows { position:absolute; inset:0; pointer-events:none; overflow:visible; }
 svg.arrows path { fill:none; stroke:var(--dim); stroke-width:var(--sw,1.6); opacity:.55; }
+svg.arrows path.cross { opacity:.34; }
 svg.arrows path.hot { stroke:var(--accent); stroke-width:var(--swh,2.6); opacity:1; }
 svg.arrows marker path { fill:var(--dim); stroke:none; }
 .tile { border:1px solid var(--line); background:var(--panel); border-radius:10px;
   padding:12px 14px; width:248px; height:__TILEH__px; overflow:hidden;
   display:flex; flex-direction:column;
-  cursor:pointer; position:relative; z-index:1; }
+  cursor:pointer; position:absolute; z-index:1; }
+.chip.era { border-color:var(--accent); color:var(--accent); }
 .tile .scrollbtn { margin-top:auto; align-self:flex-start; }
 .tile:hover { border-color:var(--accent); }
 .tile.sel { outline:3px solid var(--accent); outline-offset:2px; }
@@ -410,10 +441,6 @@ svg.arrows marker path { fill:var(--dim); stroke:none; }
 .chip.branch { border-style:dashed; }
 .chip.power { color:var(--fg); }
 .subnote { color:var(--dim); font-size:.85em; margin-top:.2em; }
-.xchips { display:flex; flex-direction:column; gap:4px; margin-top:.45em; }
-.xchip { background:var(--input); color:var(--fg); border:1px dashed var(--accent);
-  border-radius:8px; padding:3px 8px; cursor:pointer; font:inherit; font-size:.8em; text-align:left; }
-.xchip:hover { border-style:solid; }
 .claimdot { color:var(--completed); font-size:.82em; font-weight:700; }
 #drawer { border:2px solid var(--accent); background:var(--panel); border-radius:12px;
   padding:18px 22px; margin:18px 0; }
@@ -474,17 +501,18 @@ footer { margin-top:56px; color:var(--dim); border-top:1px solid var(--line); pa
   <h1>The Kardashev 2.0 Tech Tree</h1></div>
   <button id="theme-toggle" type="button" aria-label="Switch between light and dark theme">Light / Dark</button></div>
   <p class="sub">__SUBTITLE__</p>
-  <p class="sub">Laid out like a science advisor screen: one panel per era, technologies as
-  tiles flowing left → right by dependency depth, prerequisite arrows drawn tile → tile.
-  Each era panel is a viewport into the plan: drag to pan, scroll or pinch to zoom, use the
-  +/−/Fit/1:1 controls or the arrow keys — and when you jump to a step from the scroll or
-  the search, the viewport moves so its tile is in front of you.
-  Prerequisites that cross an era boundary ride the tile edge as markers — follow one and
-  the tree turns the page for you. Select any tile for its full record: criterion,
-  coordinate, what it unlocks, and the steps beneath it. The same tree is printed in full
-  below as one scroll — every step with its criterion — and the two views are one
-  instrument: tiles and detail panels jump down to their scroll entries, scroll entries
-  jump back up to their tiles, and the search box filters both views at once.</p>
+  <p class="sub">One plane, read left → right: every era of the plan flows into a single
+  view whose columns are bands of equivalent complexity — dependency depth over the whole
+  tree — with the foundations at the left and the Kardashev endpoint at the far right.
+  The plane is a viewport into the singularity's plan: drag to pan, scroll or pinch to
+  zoom, use the +/−/Fit/1:1 controls or the arrow keys, jump to an era with the buttons
+  above — and when you jump to a step from the scroll or the search, the camera moves so
+  its tile is in front of you. Every prerequisite arrow is drawn, within eras and across
+  them alike. Select any tile for its full record: criterion, coordinate, what it
+  unlocks, and the steps beneath it. The same tree is printed in full below as one
+  scroll — every step with its criterion — and the two views are one instrument: tiles
+  and detail panels jump down to their scroll entries, scroll entries jump back up to
+  their tiles, and the search box filters both views at once.</p>
   <p class="sub"><a href="/">← Singularity Watch</a> · <a href="/kardashev.html">Climb the Kardashev Ladder</a></p>
   <div class="cta"><strong>Claimed:</strong> <span id="claimed-count">…</span> of 232 steps
   claimed complete. <span class="note">Anyone may mark a step complete by submitting a
@@ -518,18 +546,19 @@ __SPINE__
 __ONED__
 
 <footer>The Kardashev 2.0 Tech Tree — Singularity Watch. Tiles are the tree's 50 anchor
-steps; each anchor's decomposition (182 further steps, 232 in all) opens in its detail
+steps, laid out on one plane in bands of equivalent complexity (dependency depth);
+each anchor's decomposition (182 further steps, 232 in all) opens in its detail
 panel and is printed, indented under its reading position, in the one-scroll projection
 below the tree. The two views are cross-linked: every tile reaches its scroll entry,
 every scroll entry reaches its tile, and one search covers both. Completion claims are submitted by visitors with evidence links and are stored as
 claims, not verdicts. The tree's data, validator, layout data, and worked logic live in the
 singularity-watch repository (tech-tree/).
-<span class="stamp">Civ III layout · EE __EE__</span> · <a href="/">Back to Singularity Watch</a>.</footer>
+<span class="stamp">One-plane layout · EE __EE__</span> · <a href="/">Back to Singularity Watch</a>.</footer>
 
 <script>
 "use strict";
 var DATA = __DATA_JSON__;
-var EDGES_IN = __EDGES_JSON__;
+var EDGES = __EDGES_JSON__;
 var LAYOUT = __LAYOUT_JSON__;
 var WORLD = __WORLD_JSON__;
 var METRICS = __METRICS_JSON__;
@@ -553,23 +582,25 @@ function $all(sel, root) { return Array.prototype.slice.call((root || document).
 var ROMAN = { 'era-1': 'I', 'era-2': 'II', 'era-3': 'III', 'era-4': 'IV', 'era-5': 'V' };
 function win(n) { return n.start === n.end ? String(n.start) : n.start + '–' + n.end; }
 
-// ---------- era panels (Civ III advisor: one era screen at a time, or all)
-var currentEra = 'era-1';
-function activateEra(era) {
-  currentEra = era;
-  $all('.eratab').forEach(function (b) {
-    b.classList.toggle('on', b.getAttribute('data-era-tab') === era);
-  });
-  $all('.erapanel').forEach(function (p) {
-    p.style.display = (era === 'all' || p.getAttribute('data-era') === era) ? '' : 'none';
-  });
-  // A panel that just became visible may need its first fit.
-  $all('.erapanel').forEach(function (p) {
-    if (p.style.display !== 'none') ensureFit(p.getAttribute('data-era'));
-  });
+// ---------- era jumps: one plane, so the era buttons fly the camera
+// to that era's stretch of the plane (its tiles' centroid, at a
+// readable scale); the Fit button frames the whole plan at once.
+function markNav(btn) {
+  $all('.eratab').forEach(function (b) { b.classList.toggle('on', b === btn); });
 }
-$all('.eratab').forEach(function (b) {
-  b.addEventListener('click', function () { activateEra(b.getAttribute('data-era-tab')); });
+function jumpToEra(era, btn) {
+  var E = WORLD.eras[era];
+  if (!E || !vp) return;
+  ensureFit();
+  var s = Math.max(vp.cam.s, 0.55);
+  centerOn(E.cx, E.cy, s, true);
+  if (btn) markNav(btn);
+}
+$all('[data-era-jump]').forEach(function (b) {
+  b.addEventListener('click', function () { jumpToEra(b.getAttribute('data-era-jump'), b); });
+});
+$all('[data-plan-fit]').forEach(function (b) {
+  b.addEventListener('click', function () { fitCam(true); markNav(b); });
 });
 
 // ---------- world geometry: tile rectangles from the layout data alone.
@@ -580,26 +611,24 @@ $all('.eratab').forEach(function (b) {
 function tileRect(id) {
   var L = LAYOUT[id];
   if (!L) return null;
-  return {
-    era: L.era,
-    x: METRICS.pad + (L.col - 1) * (METRICS.tileW + METRICS.gapX),
-    y: METRICS.pad + (L.row - 1) * (METRICS.tileH + METRICS.gapY),
-    w: METRICS.tileW, h: METRICS.tileH
-  };
+  return { era: L.era, x: L.x, y: L.y, w: METRICS.tileW, h: METRICS.tileH };
 }
 
-// ---------- prerequisite arrows, drawn once per era in world coordinates
+// ---------- prerequisite arrows: ALL 93 anchor edges (in-era and
+// cross-era alike), drawn once in world coordinates on the one plane.
+// Depth strictly increases along every edge, so every arrow runs
+// left -> right; cross-era arrows ride fainter than in-era ones.
 var SVGNS = 'http://www.w3.org/2000/svg';
-function drawArrows(era) {
-  var svg = document.querySelector('[data-arrows="' + era + '"]');
+function drawArrows() {
+  var svg = document.querySelector('[data-arrows="plane"]');
   if (!svg) return;
   while (svg.firstChild) svg.removeChild(svg.firstChild);
-  svg.setAttribute('width', WORLD[era].w);
-  svg.setAttribute('height', WORLD[era].h);
-  svg.setAttribute('viewBox', '0 0 ' + WORLD[era].w + ' ' + WORLD[era].h);
+  svg.setAttribute('width', WORLD.w);
+  svg.setAttribute('height', WORLD.h);
+  svg.setAttribute('viewBox', '0 0 ' + WORLD.w + ' ' + WORLD.h);
   var defs = document.createElementNS(SVGNS, 'defs');
   var marker = document.createElementNS(SVGNS, 'marker');
-  marker.setAttribute('id', 'ah-' + era);
+  marker.setAttribute('id', 'ah');
   marker.setAttribute('viewBox', '0 0 10 10');
   marker.setAttribute('refX', '9'); marker.setAttribute('refY', '5');
   marker.setAttribute('markerWidth', '7'); marker.setAttribute('markerHeight', '7');
@@ -608,8 +637,7 @@ function drawArrows(era) {
   mp.setAttribute('d', 'M0,0 L10,5 L0,10 z');
   mp.setAttribute('fill', 'var(--dim)');
   marker.appendChild(mp); defs.appendChild(marker); svg.appendChild(defs);
-  EDGES_IN.forEach(function (e) {
-    if (DATA[e.from].era !== era) return;
+  EDGES.forEach(function (e) {
     var A = tileRect(e.from), B = tileRect(e.to);
     if (!A || !B) return;
     var x1 = A.x + A.w, y1 = A.y + A.h / 2;
@@ -618,39 +646,35 @@ function drawArrows(era) {
     var p = document.createElementNS(SVGNS, 'path');
     p.setAttribute('d', 'M' + x1 + ',' + y1 + ' C' + (x1 + mx) + ',' + y1 + ' ' +
       (x2 - mx) + ',' + y2 + ' ' + x2 + ',' + y2);
-    p.setAttribute('marker-end', 'url(#ah-' + era + ')');
+    p.setAttribute('marker-end', 'url(#ah)');
+    if (e.kind === 'cross') p.setAttribute('class', 'cross');
     p.setAttribute('data-from', e.from);
     p.setAttribute('data-to', e.to);
     svg.appendChild(p);
   });
 }
-function drawAllArrows() {
-  ['era-1', 'era-2', 'era-3', 'era-4', 'era-5'].forEach(drawArrows);
-}
 
-// ---------- viewports: one camera per era panel.
+// ---------- viewport: ONE camera over the one plane.
 // A camera is {s, tx, ty} with screen = world * s + t, applied as a single
 // transform on the world layer that holds BOTH the tile stage and the
-// arrow SVG, so the two can never drift out of register. Until a panel's
-// viewport initializes (or if the script fails), the panel renders as the
-// plain static grid — the viewport is an enhancement layer, added per
-// panel under .vp-live only once its handlers are live.
+// arrow SVG, so the two can never drift out of register. Until the
+// viewport initializes (or if the script fails), the plane renders as
+// the plain static grid — the viewport is an enhancement layer, added
+// under .vp-live only once its handlers are live.
 var VPMIN = 0.1, VPMAX = 2.5;
-var viewports = {};   // era -> {el, world, svg, cam, fitted}
-function clampCam(era, cam) {
-  var vp = viewports[era];
+var vp = null;   // {el, world, svg, cam, fitted}
+function clampCam(cam) {
   var vw = vp.el.clientWidth, vh = vp.el.clientHeight;
   cam.s = Math.min(VPMAX, Math.max(VPMIN, cam.s));
-  var sw = WORLD[era].w * cam.s, sh = WORLD[era].h * cam.s;
+  var sw = WORLD.w * cam.s, sh = WORLD.h * cam.s;
   // Never let the plane be lost: at least 100px of it stays reachable.
   cam.tx = Math.min(vw - 100, Math.max(100 - sw, cam.tx));
   cam.ty = Math.min(vh - 100, Math.max(100 - sh, cam.ty));
   return cam;
 }
-function applyCam(era, animate) {
-  var vp = viewports[era];
+function applyCam(animate) {
   if (!vp) return;
-  clampCam(era, vp.cam);
+  clampCam(vp.cam);
   vp.world.classList.toggle('anim', !!animate);
   vp.world.style.transform =
     'translate(' + vp.cam.tx + 'px,' + vp.cam.ty + 'px) scale(' + vp.cam.s + ')';
@@ -660,71 +684,66 @@ function applyCam(era, animate) {
   vp.svg.style.setProperty('--sw', (1.6 / vp.cam.s).toFixed(3));
   vp.svg.style.setProperty('--swh', (2.6 / vp.cam.s).toFixed(3));
 }
-function fitCam(era, animate) {
-  var vp = viewports[era];
+function fitCam(animate) {
   if (!vp || !vp.el.clientWidth) return;
-  var s = Math.min((vp.el.clientWidth - 16) / WORLD[era].w,
-                   (vp.el.clientHeight - 16) / WORLD[era].h);
+  var s = Math.min((vp.el.clientWidth - 16) / WORLD.w,
+                   (vp.el.clientHeight - 16) / WORLD.h);
   vp.cam = { s: s,
-             tx: (vp.el.clientWidth - WORLD[era].w * s) / 2,
-             ty: (vp.el.clientHeight - WORLD[era].h * s) / 2 };
+             tx: (vp.el.clientWidth - WORLD.w * s) / 2,
+             ty: (vp.el.clientHeight - WORLD.h * s) / 2 };
   vp.fitted = true;
-  applyCam(era, animate);
+  applyCam(animate);
 }
-function ensureFit(era) {
-  var vp = viewports[era];
-  if (vp && !vp.fitted && vp.el.clientWidth) fitCam(era, false);
+function ensureFit() {
+  if (vp && !vp.fitted && vp.el.clientWidth) fitCam(false);
 }
-function centerOn(era, wx, wy, s, animate) {
-  var vp = viewports[era];
+function centerOn(wx, wy, s, animate) {
   if (!vp) return;
-  ensureFit(era);
-  vp.cam = { s: s || vp.cam.s,
-             tx: vp.el.clientWidth / 2 - wx * (s || vp.cam.s),
-             ty: vp.el.clientHeight / 2 - wy * (s || vp.cam.s) };
+  ensureFit();
+  var ns = s || vp.cam.s;
+  vp.cam = { s: ns,
+             tx: vp.el.clientWidth / 2 - wx * ns,
+             ty: vp.el.clientHeight / 2 - wy * ns };
   vp.fitted = true;
-  applyCam(era, animate);
+  applyCam(animate);
 }
-// Move an era's camera so the given tile is centered in its viewport.
-function focusTile(era, id) {
-  var vp = viewports[era];
+// Move the camera so the given tile is centered in the viewport.
+function focusTile(id) {
   var r = tileRect(id);
   if (!vp || !r) return;
-  ensureFit(era);
+  ensureFit();
   var s = vp.cam.s;
   if (s < 0.5) s = 0.6;   // jumping from far out lands somewhere readable
-  centerOn(era, r.x + r.w / 2, r.y + r.h / 2, s, true);
+  centerOn(r.x + r.w / 2, r.y + r.h / 2, s, true);
 }
-function zoomAt(era, px, py, factor, animate) {
-  var vp = viewports[era];
+function zoomAt(px, py, factor, animate) {
   if (!vp) return;
-  ensureFit(era);
+  ensureFit();
   var cam = vp.cam;
   var ns = Math.min(VPMAX, Math.max(VPMIN, cam.s * factor));
   var wx = (px - cam.tx) / cam.s, wy = (py - cam.ty) / cam.s;
   vp.cam = { s: ns, tx: px - wx * ns, ty: py - wy * ns };
   vp.fitted = true;
-  applyCam(era, animate);
+  applyCam(animate);
 }
-function buildViewport(panel) {
-  var era = panel.getAttribute('data-era');
-  var el = panel.querySelector('[data-viewport]');
-  var world = panel.querySelector('[data-world]');
-  var svg = panel.querySelector('[data-arrows]');
-  if (!el || !world || !svg) return;
-  var vp = { el: el, world: world, svg: svg,
-             cam: { s: 1, tx: 0, ty: 0 }, fitted: false };
-  viewports[era] = vp;
-  panel.classList.add('vp-live');
+function buildViewport() {
+  var section = document.getElementById('plane');
+  var el = document.querySelector('[data-viewport="plane"]');
+  var world = document.querySelector('[data-world="plane"]');
+  var svg = document.querySelector('[data-arrows="plane"]');
+  if (!section || !el || !world || !svg) return;
+  vp = { el: el, world: world, svg: svg,
+         cam: { s: 1, tx: 0, ty: 0 }, fitted: false };
+  section.classList.add('vp-live');
   // --- buttons
-  $all('[data-vp]', panel).forEach(function (b) {
+  $all('[data-vp]', section).forEach(function (b) {
     b.addEventListener('click', function () {
       var vw = el.clientWidth, vh = el.clientHeight;
       var act = b.getAttribute('data-vp');
-      if (act === 'zin') zoomAt(era, vw / 2, vh / 2, 1.3, true);
-      else if (act === 'zout') zoomAt(era, vw / 2, vh / 2, 1 / 1.3, true);
-      else if (act === 'fit') fitCam(era, true);
-      else if (act === 'reset') centerOn(era, WORLD[era].w / 2, WORLD[era].h / 2, 1, true);
+      if (act === 'zin') zoomAt(vw / 2, vh / 2, 1.3, true);
+      else if (act === 'zout') zoomAt(vw / 2, vh / 2, 1 / 1.3, true);
+      else if (act === 'fit') fitCam(true);
+      else if (act === 'reset') centerOn(WORLD.w / 2, WORLD.h / 2, 1, true);
     });
   });
   // --- wheel: zoom toward the cursor
@@ -732,7 +751,7 @@ function buildViewport(panel) {
     e.preventDefault();
     var rect = el.getBoundingClientRect();
     var d = e.deltaY * (e.deltaMode === 1 ? 33 : 1);
-    zoomAt(era, e.clientX - rect.left, e.clientY - rect.top,
+    zoomAt(e.clientX - rect.left, e.clientY - rect.top,
            Math.pow(1.0016, -d), false);
   }, { passive: false });
   // --- drag to pan, pinch to zoom (pointer events unify mouse + touch)
@@ -754,14 +773,14 @@ function buildViewport(panel) {
     var prev = pointers.get(e.pointerId);
     var dx = e.clientX - prev.x, dy = e.clientY - prev.y;
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    ensureFit(era);
+    ensureFit();
     if (pointers.size === 1) {
       moved += Math.abs(dx) + Math.abs(dy);
       if (moved > 2) {
         el.classList.add('grabbing');
         vp.cam.tx += dx; vp.cam.ty += dy;
         vp.fitted = true;
-        applyCam(era, false);
+        applyCam(false);
       }
     } else if (pointers.size === 2) {
       var pts = Array.from(pointers.values());
@@ -771,8 +790,8 @@ function buildViewport(panel) {
       var myp = (pts[0].y + pts[1].y) / 2 - rect.top;
       if (lastPinch > 0 && dist > 0) {
         vp.cam.tx += dx / 2; vp.cam.ty += dy / 2;
-        applyCam(era, false);
-        zoomAt(era, mxp, myp, dist / lastPinch, false);
+        applyCam(false);
+        zoomAt(mxp, myp, dist / lastPinch, false);
       }
       lastPinch = dist;
       moved = 99;
@@ -797,28 +816,21 @@ function buildViewport(panel) {
   el.addEventListener('keydown', function (e) {
     if (e.target.closest('button, a, input, textarea, select')) return;
     var vw = el.clientWidth, vh = el.clientHeight, handled = true;
-    ensureFit(era);
+    ensureFit();
     switch (e.key) {
       case 'ArrowLeft': vp.cam.tx += 90; break;
       case 'ArrowRight': vp.cam.tx -= 90; break;
       case 'ArrowUp': vp.cam.ty += 90; break;
       case 'ArrowDown': vp.cam.ty -= 90; break;
-      case '+': case '=': zoomAt(era, vw / 2, vh / 2, 1.25, true); return;
-      case '-': case '_': zoomAt(era, vw / 2, vh / 2, 1 / 1.25, true); return;
-      case '0': centerOn(era, WORLD[era].w / 2, WORLD[era].h / 2, 1, true); return;
+      case '+': case '=': zoomAt(vw / 2, vh / 2, 1.25, true); return;
+      case '-': case '_': zoomAt(vw / 2, vh / 2, 1 / 1.25, true); return;
+      case '0': centerOn(WORLD.w / 2, WORLD.h / 2, 1, true); return;
       default: handled = false;
     }
     if (handled) {
       e.preventDefault();
       vp.fitted = true;
-      applyCam(era, false);
-    }
-  });
-}
-function buildViewports() {
-  $all('.erapanel').forEach(function (panel) {
-    try { buildViewport(panel); } catch (err) {
-      if (window.console) console.warn('viewport init failed', err);
+      applyCam(false);
     }
   });
 }
@@ -826,9 +838,7 @@ var resizeTimer = null;
 window.addEventListener('resize', function () {
   clearTimeout(resizeTimer);
   resizeTimer = setTimeout(function () {
-    for (var era in viewports) {
-      if (viewports[era].el.clientWidth) applyCam(era, false);
-    }
+    if (vp && vp.el.clientWidth) applyCam(false);
   }, 150);
 });
 
@@ -1005,7 +1015,6 @@ function selectNode(id, scroll) {
   var n = DATA[id];
   if (!n) return;
   if (n.part_of) { selectNode(n.part_of, scroll); return; }
-  if (currentEra !== 'all' && currentEra !== n.era) activateEra(n.era);
   var drawer = document.getElementById('drawer');
   drawer.textContent = '';
   var close = el('button', 'claimbtn ghost', 'Close ✕');
@@ -1027,10 +1036,10 @@ function selectNode(id, scroll) {
   drawer.hidden = false;
   try { history.replaceState(null, '', '#node-' + id); } catch (e) {}
   if (scroll) {
-    // Drive the era's camera so the selected tile is centered in its
+    // Drive the camera so the selected tile is centered in the
     // viewport — selecting something off-screen without moving the
     // camera would strand the selection outside the visible plane.
-    focusTile(n.era, id);
+    focusTile(id);
     drawer.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 }
@@ -1044,12 +1053,6 @@ $all('.tile').forEach(function (t) {
   if (sb) sb.addEventListener('click', function (ev) {
     ev.stopPropagation();
     scrollToLine(id);
-  });
-});
-$all('[data-xjump]').forEach(function (b) {
-  b.addEventListener('click', function (ev) {
-    ev.stopPropagation();
-    selectNode(b.getAttribute('data-xjump'), true);
   });
 });
 $all('[data-jump]').forEach(function (a) {
@@ -1081,7 +1084,6 @@ function applySearch() {
   var input = document.getElementById('search-input');
   var q = input.value.trim().toLowerCase();
   var msg = document.getElementById('search-msg');
-  if (q && currentEra !== 'all') activateEra('all');
   var lineCount = 0;
   $all('.tile').forEach(function (t) {
     var m = !q || HAY[t.getAttribute('data-node')].indexOf(q) !== -1;
@@ -1157,12 +1159,14 @@ document.getElementById('jump-input').addEventListener('keydown', function (ev) 
   if (ev.key === 'Enter') doJump();
 });
 
-// ---------- init: viewports + arrows first (data-derived, so hidden
-// panels draw correctly too), then era from hash or Era I; deep link
-// selects the tile and drives its camera.
-buildViewports();
-drawAllArrows();
-activateEra('era-1');
+// ---------- init: viewport + arrows first (data-derived, so the
+// plane draws correctly before any interaction), fitted to the whole
+// plan; a deep link then selects its tile and drives the camera.
+try { buildViewport(); } catch (err) {
+  if (window.console) console.warn('viewport init failed', err);
+}
+drawArrows();
+fitCam(false);
 if (location.hash && location.hash.indexOf('#node-') === 0) {
   var hid = location.hash.slice(6);
   if (DATA[hid]) selectNode(DATA[hid].part_of || hid, true);
