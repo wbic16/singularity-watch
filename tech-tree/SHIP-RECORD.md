@@ -399,3 +399,107 @@ sha256 d7bd2437011677fdfd410ca8fa47d016043bc17da1b1389c03ddea332345a6a9
 range bars, 232 scroll entries, 234 data-showtree, __PAGE_JS__ 0,
 addEventListener 29, footer "One-plane layout · EE 1548", spine
 "Seed: 2,000 W in 2027".
+
+## Era-frame fix ship — FIX-1 / FIX-2 (EE 1550, 2026-11-29)
+
+Source: the coordinator's live browser pass over the EE 1548
+single-plane build (2026-11-29 12:36–12:42 CST, real Chrome). Five
+fixtures PASSED in the real client: first-load init, Fit framing,
+drag without text selection, 1:1 semantics, Show-on-tree two-axis
+centering. Two residual defects were observed; both are treated
+here as acceptance fixtures.
+
+FIX-1 — era jump clips the top row. Observed: clicking "Era III ·
+2042–2070" flew the camera to Era III at legible scale, but the
+settled view clipped the era's TOP ROW at the viewport's top edge —
+headings cut off, only lower halves visible. Root cause, in the
+EE 1548 jumpToEra: the camera centered on the tiles' CENTROID
+(WORLD.eras cx/cy, the mean of tile centers) at scale
+max(camera, 0.55), and two errors compound. (a) The centroid is not
+the extent's center: Era III's centroid (cy 838) sits 56 world
+units above its tile extent's center (894), biasing the view up.
+(b) The scale never asked whether the extent fits the frame: Era
+III's tile extent is 872x1640 world units, and 1640 x 0.55 = 902
+screen px against a frame at most 760px tall. Reproduced
+arithmetically from the layout data: at frame height 760 the old
+math lands the extent's top at screen y = -40.4 (at 700: -70.4),
+with a tile 167px tall on screen — the top row's headings are
+exactly what goes. Fix: an era jump now FRAMES its era. ERA_RECT —
+each era's tile bounding box, computed in-page from LAYOUT, a pure
+function of the layout data like tile rectangles — feeds
+frameRect(): scale = the min over both axes of (frame - 2x28px
+padding) / extent, capped at 1:1 (framing shows the whole extent;
+it never magnifies past full size), centered on the extent's
+center. focusTile's centering was already correct and is untouched.
+
+FIX-2 — era button active state goes stale. Observed: after 1:1
+(which centers on an Era I tile) the Era III button stayed lit
+orange; the same staleness after a Show-on-tree jump to a tile of
+a different era. Root cause: markNav was called only by jumpToEra
+and the Fit tab — the 1:1 handler and selectNode's camera move
+never touched the highlight. Fix, with the semantics stated: the
+.eratab highlight names the camera's current TARGETED subject, and
+every targeted camera move sets it — an era jump lights that era;
+a whole-plan fit (the Fit tab, the viewport Fit button, keyboard
+0) lights the Fit tab; 1:1 lights the first tile's era; a focus
+jump (Show on tree, drawer name links, the jump box, #node- deep
+links — all through selectNode's scroll path) lights the focused
+tile's era, via the new markEra(). Free drag/wheel/zoom do not
+retarget the subject and leave the highlight standing.
+
+Evidence class: the defects are browser-observed (the
+coordinator's pass above). The fixes are proven by simulation of
+the page's own functions extracted from the built bytes
+(sim-fix-check.js, kept in the working tree) plus builder
+assertions in the shipped bytes; the coordinator's browser re-pass
+over THIS build is the closing leg, as with EE 1548.
+- FIX-1, simulation: all 5 eras x 4 frame sizes (1400x700,
+  1512x760, 1200x420, 900x500) — every era's full extent lands
+  inside the frame with >= 28px padding on every side (the binding
+  axis's margin is exactly 28.0), scale <= 1 throughout (Era III
+  at 1400x700: s = 0.393; at 1512x760: s = 0.429).
+- No regressions, simulation: F2 fit fill unchanged (s = 0.2860,
+  88.3% x 97.7% of a 1400x700 frame); F5 focusTile centers an
+  extreme-row tile exactly (600.0, 210.0 in a 1200x420 frame);
+  zoom-at-point drift 0.
+- FIX-2, simulation of the exact call sequences the handlers make:
+  era jump lights era-3 only; the 1:1 sequence lights era-1 only
+  (Era III dark) at s = 1; the focus-jump call lights the focused
+  tile's era; markNav(null) clears.
+- Builder assertions in the shipped bytes: "function frameRect"
+  present, ERA_RECT present, "centerOn(E.cx, E.cy" absent,
+  "Math.max(vp.cam.s, 0.55)" absent, "markEra(n.era)" present,
+  "markEra(LAYOUT[FIRST_TILE].era)" present; placeholder discipline
+  unchanged (__PAGE_JS__ 0, addEventListener 29); the extracted
+  page script passes node --check. One assertion was refined in
+  this pass: the era-button count now matches on the button markup
+  ('class="eratab" data-era-jump=') because markEra's selector also
+  names the attribute — a bare count would over-count.
+
+Data untouched: tree.json sha256 d6553d63...; layout.json sha256
+2587caa3... — placement and the 4324x2392 world are unchanged; the
+fix reads the layout, it does not move it.
+
+New page: index.html sha256
+f80f16553345e51ea1e113c86970edcaeea2bd622b611967b2100de554c75175
+(506,807 chars; 509,268 bytes on the wire).
+
+Landed: commit 54e982691e7bf8bd0e07642759c6693e7fdb2352 on
+wbic16/singularity-watch@exo (parent e012ad9, fast-forward push
+from the hub checkout of record ~/sw-techtree; files:
+tech-tree/index.html, tech-tree/build_civ.py). Deployed by the
+EE 1450 mechanics: awsbox /source/singularity-watch fast-forwarded
+a4d1e18 -> 54e9826, on-box hashes verified (page f80f1655..., tree
+d6553d63...), claims service restarted (production store still
+absent — F10 clean). Public claims leg unchanged: still awaiting
+Will's nginx /tech-tree/api/ proxy step; R10's three node power
+claims remain Will's data call.
+
+External verification (raw bytes, fetched from aletheia-core):
+https://singularitywatch.org/tech-tree/ returns 509,268 bytes with
+sha256 f80f16553345e51ea1e113c86970edcaeea2bd622b611967b2100de554c75175
+— byte-identical to the built artifact. Markers in the raw bytes:
+50 tiles, 1 plane viewport, 5 era range bars, 234 data-showtree,
+__PAGE_JS__ 0, addEventListener 29, frameRect present, markEra x3
+(definition + the 1:1 and focus-jump call sites), footer
+"One-plane layout · EE 1550", spine "Seed: 2,000 W in 2027".
