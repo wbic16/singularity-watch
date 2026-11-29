@@ -217,7 +217,7 @@ arrow is drawn, within eras and across them alike. Drag to pan, scroll or pinch 
 zoom; the era buttons above fly the camera to that era's stretch of the plane, and
 Fit frames the whole plan at once.</p>
 <div class="viewport" data-viewport="plane" tabindex="0"
-  aria-label="Plan viewport — drag to pan, scroll to zoom, arrow keys pan, 0 resets the view">
+  aria-label="Plan viewport — drag to pan, scroll to zoom, arrow keys pan, 0 fits the plan">
 <div class="world" data-world="plane" style="width:{ww}px;height:{wh}px">
 <div class="stage" data-stage="plane" style="width:{ww}px;height:{wh}px">
 {''.join(axis)}
@@ -229,9 +229,9 @@ Fit frames the whole plan at once.</p>
 <button type="button" data-vp="zin" aria-label="Zoom in">+</button>
 <button type="button" data-vp="zout" aria-label="Zoom out">−</button>
 <button type="button" data-vp="fit" aria-label="Fit the whole plan in the viewport">Fit</button>
-<button type="button" data-vp="reset" aria-label="Reset view to 100 percent">1:1</button>
+<button type="button" data-vp="reset" aria-label="Full size (1:1), centered on the first tile">1:1</button>
 </div>
-<div class="vhint">Drag to pan · scroll to zoom · arrow keys pan · +/− zoom · 0 resets</div>
+<div class="vhint">Drag to pan · scroll to zoom · arrow keys pan · +/− zoom · 0 fits the plan · 1:1 = full size at the first tile</div>
 </div>
 </section>"""]
 
@@ -343,6 +343,12 @@ views at once.</p>
                   "__METRICS_JSON__", "__TILEH__", "__PAGE_JS__", "__EE__"):
         assert token not in page, f"unsubstituted placeholder {token}"
     assert page.count("addEventListener") >= 10, "page script looks truncated"
+    # Acceptance-fixture disciplines, asserted in the shipped bytes:
+    # F1 — non-racy init (DOMContentLoaded + load safety net present);
+    # F3 — no text selection on the world layer while dragging.
+    assert "DOMContentLoaded" in page, "F1: init is not DOMContentLoaded-disciplined"
+    assert "addEventListener('load'" in page, "F1: load safety net missing"
+    assert "user-select:none" in page, "F3: world-layer user-select missing"
     assert page.count('<div class="viewport" data-viewport=') == 1, \
         "viewport count != 1 (single plane)"
     assert page.count('data-era-jump=') == 5, "era jump button count != 5"
@@ -392,7 +398,7 @@ a { color:var(--link); } a:hover { color:var(--linkhover); }
   border-radius:999px; padding:8px 16px; cursor:pointer; font:inherit; }
 .eratab.on { background:var(--accent); color:var(--accentfg); border-color:var(--accent); font-weight:700; }
 .viewport { overflow-x:auto; padding:6px 2px 14px; position:relative; }
-.world { position:relative; }
+.world { position:relative; user-select:none; -webkit-user-select:none; }
 .plane.vp-live .viewport { overflow:hidden; height:min(76vh,760px); padding:0;
   border:1px solid var(--line); border-radius:12px; cursor:grab; touch-action:none; }
 .plane.vp-live .viewport.grabbing { cursor:grabbing; }
@@ -707,15 +713,25 @@ function centerOn(wx, wy, s, animate) {
   vp.fitted = true;
   applyCam(animate);
 }
-// Move the camera so the given tile is centered in the viewport.
+// Move the camera so the given tile is centered in the viewport — on
+// BOTH axes, and without the CSS transition: a selection jump lands in
+// its exact centered state immediately, never caught mid-flight.
 function focusTile(id) {
   var r = tileRect(id);
   if (!vp || !r) return;
   ensureFit();
   var s = vp.cam.s;
   if (s < 0.5) s = 0.6;   // jumping from far out lands somewhere readable
-  centerOn(r.x + r.w / 2, r.y + r.h / 2, s, true);
+  var ns = s;
+  vp.cam = { s: ns,
+             tx: vp.el.clientWidth / 2 - (r.x + r.w / 2) * ns,
+             ty: vp.el.clientHeight / 2 - (r.y + r.h / 2) * ns };
+  vp.fitted = true;
+  applyCam(false);
 }
+// The plane's first tile: the unique depth-0 foundation anchor.
+var FIRST_TILE = null;
+for (var fk in LAYOUT) { if (LAYOUT[fk].depth === 0) FIRST_TILE = fk; }
 function zoomAt(px, py, factor, animate) {
   if (!vp) return;
   ensureFit();
@@ -727,6 +743,7 @@ function zoomAt(px, py, factor, animate) {
   applyCam(animate);
 }
 function buildViewport() {
+  if (vp) return;   // idempotent: the init safety nets may call again
   var section = document.getElementById('plane');
   var el = document.querySelector('[data-viewport="plane"]');
   var world = document.querySelector('[data-world="plane"]');
@@ -743,7 +760,12 @@ function buildViewport() {
       if (act === 'zin') zoomAt(vw / 2, vh / 2, 1.3, true);
       else if (act === 'zout') zoomAt(vw / 2, vh / 2, 1 / 1.3, true);
       else if (act === 'fit') fitCam(true);
-      else if (act === 'reset') centerOn(WORLD.w / 2, WORLD.h / 2, 1, true);
+      else if (act === 'reset') {
+        // 1:1 semantics, exact: full size, centered on the first tile.
+        var fr = FIRST_TILE ? tileRect(FIRST_TILE) : null;
+        if (fr) centerOn(fr.x + fr.w / 2, fr.y + fr.h / 2, 1, true);
+        else centerOn(WORLD.w / 2, WORLD.h / 2, 1, true);
+      }
     });
   });
   // --- wheel: zoom toward the cursor
@@ -824,7 +846,7 @@ function buildViewport() {
       case 'ArrowDown': vp.cam.ty -= 90; break;
       case '+': case '=': zoomAt(vw / 2, vh / 2, 1.25, true); return;
       case '-': case '_': zoomAt(vw / 2, vh / 2, 1 / 1.25, true); return;
-      case '0': centerOn(WORLD.w / 2, WORLD.h / 2, 1, true); return;
+      case '0': fitCam(true); return;
       default: handled = false;
     }
     if (handled) {
@@ -1159,22 +1181,36 @@ document.getElementById('jump-input').addEventListener('keydown', function (ev) 
   if (ev.key === 'Enter') doJump();
 });
 
-// ---------- init: viewport + arrows first (data-derived, so the
-// plane draws correctly before any interaction), fitted to the whole
-// plan; a deep link then selects its tile and drives the camera.
-try { buildViewport(); } catch (err) {
-  if (window.console) console.warn('viewport init failed', err);
+// ---------- init, non-racy on first load: this script sits at the
+// end of the body and normally runs while the document is still
+// parsing, so initialization proper waits for DOMContentLoaded (or
+// runs at once if parsing already finished); a window-load safety
+// net retries if anything still left the plane uninitialized, and
+// buildViewport is idempotent, so a second call is harmless.
+function initPlane() {
+  try { buildViewport(); } catch (err) {
+    if (window.console) console.warn('viewport init failed', err);
+  }
+  drawArrows();
+  fitCam(false);
+  if (location.hash && location.hash.indexOf('#node-') === 0) {
+    var hid = location.hash.slice(6);
+    if (DATA[hid]) selectNode(DATA[hid].part_of || hid, true);
+  }
+  if (location.hash && location.hash.indexOf('#line-') === 0) {
+    var lid = location.hash.slice(6);
+    if (DATA[lid]) scrollToLine(lid);
+  }
 }
-drawArrows();
-fitCam(false);
-if (location.hash && location.hash.indexOf('#node-') === 0) {
-  var hid = location.hash.slice(6);
-  if (DATA[hid]) selectNode(DATA[hid].part_of || hid, true);
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initPlane);
+} else {
+  initPlane();
 }
-if (location.hash && location.hash.indexOf('#line-') === 0) {
-  var lid = location.hash.slice(6);
-  if (DATA[lid]) scrollToLine(lid);
-}
+window.addEventListener('load', function () {
+  if (!vp) initPlane();
+  else if (!vp.fitted) fitCam(false);
+});
 """
 
 
