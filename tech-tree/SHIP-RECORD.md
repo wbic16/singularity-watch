@@ -613,3 +613,146 @@ __PAGE_JS__ 0, addEventListener 29, "frameRect(r, false)" x1,
 layout · EE 1552", spine "Seed: 2,000 W in 2027". Remaining leg,
 named plainly: the coordinator's browser re-pass over THIS build
 is the closing verification for FIX-1, as with EE 1548/1550.
+
+## EE 1554 — FIX-1 third pass: the defect was the framing intent
+
+The coordinator's closing verification of the EE 1552 build
+(2026-11-29 13:01–13:04 CST, real Chrome, fresh reload) failed
+again: Era III's button lit and the camera did not move at all;
+a rapid II→II→III sequence settled at whole-plan fit; Era IV
+moved instantly but framed a wide depths 4–13 view with its 8
+tiles in the middle. This pass was briefed to reproduce the
+failure in a REAL browser engine before fixing anything, and to
+treat the stub simulation — 100/100 on the same code — as no
+evidence. Instruments: headless Chromium (Playwright cache,
+chromium_headless_shell-1255) on aletheia-core, driven over CDP
+from Node stdlib (cdp-probe.js: function-call trace + live
+globals; cdp-probe2.js: real Input.dispatchMouseEvent clicks at
+the buttons' real coordinates after elementFromPoint hit-tests,
+the coordinator's own sequence, computed transform sampled at
++50/+200/+400/+1000/+2100 ms).
+
+Reproduction results — the EE 1552 code executes exactly as
+intended. Live ERA_RECT, read from the page, is identical to
+the extents computed from layout.json (era-1 10,74→1194,2382;
+era-2 634,74→1818,2048; era-3 1570,74→2442,1714; era-4
+2506,74→3378,1380; era-5 3130,74→4314,1046). The traced
+composed path (jumpToEra → frameRect → centerOn → applyCam →
+clampCam) runs clean on every era click: no exceptions, no
+console errors, handler fires, clamp is a no-op, and the
+settled camera equals frameRect's intent with the rendered
+(computed) transform equal to the camera object from +50 ms
+on — including a click 250 ms after an animated fit (the
+mid-transition composition) and rapid II→II→III sequences.
+Settled cameras under the EE 1552 build at viewport 1788×758:
+era-3 s=0.4280 tx=35.3 ty=−3.7; era-4 s=0.5375 tx=−687.4;
+era-5 s=0.7222. The brief's four hypotheses are each excluded
+by measurement: (a) one jumpToEra definition, one handler set,
+hit-tested clicks reach it; (b) ERA_RECT live == ground truth;
+(c) no exception anywhere in the path (and the highlight,
+which runs after frameRect, was observed lit); (d) keys agree
+(ERA_RECT is keyed by the same era ids the buttons carry).
+
+True root cause: the framing INTENT the EE 1550 pass chose and
+EE 1552 perfected the execution of. Fitting a tall era's full
+extent into the wide, short frame (1788×758, aspect 2.36) is
+height-bound: the extents are 872–1184 wide × 972–2382 tall,
+so full-extent scales land at era-1 0.304, era-2 0.356, era-3
+0.428, era-4 0.538 — against whole-plan fit at 0.310. Era I's
+jump is nearly scale-identical to fit; Era III's settled view
+still shows 45 of 50 tiles fully and every depth column; Era
+IV's intent view IS a depths ~4–13 window with its tiles
+centered (visible span at s=0.5375 is 3327 world units). Each
+verification round described the intent rendering accurately
+and judged it, correctly against the feature's purpose, as
+not framing the era. The stub sim missed this twice for a
+structural reason worth keeping: it computes its expectation
+from the same intent formula as the page, so it can only ever
+verify execution of the intent — never whether the intent is
+the right one. It is demoted to a secondary check; acceptance
+for this feature is the real-browser run with the intent
+computed independently from layout.json.
+
+Fix (frameRect only; layout and tree.json untouched): the
+readable-jump floor. A jump lands at s = min(1, max(full-extent
+scale, min(JUMP_MIN, width-fit scale))) with JUMP_MIN = 0.6 —
+the same 0.6 focusTile already raises a far-out selection jump
+to ("jumping from far out lands somewhere readable"). Because
+the floor is bounded by the width fit, the era's full column
+span always sits inside the frame with ≥28 px padding; because
+the camera stays centered on the extent, a tall era's vertical
+overflow is cropped equally above and below (those tiles are a
+short pan away, their arrows still drawn). At 1788×758 the
+landed scales are era-1/2/3/4 = 0.600 (tiles 182 px tall on
+screen, headings legible) and era-5 = 0.722 (its full-extent
+scale already exceeds the floor; unchanged, full extent inside
+with 28.0 px binding margins). The clamp-verified loop, the
+instant landing, and FIX-2's highlight semantics are untouched
+and re-verified. jumpToEra's code comment no longer asserts
+the EE 1552 transition theory as cause: the reproduction above
+did not reproduce it (an instant jump snaps correctly even
+mid-transition), and the record should not keep a disproven
+cause standing.
+
+Acceptance evidence — cdp-accept.js (real Chromium, real input
+events, intent computed in Node from layout.json; asserts per
+era: highlight lit, settled camera == intent to <1e-6 in s,
+rendered transform == camera object, column span padded
+inside, extent vertically centered, tile screen height ≥175 px
+at desktop widths, full extent inside whenever the floor does
+not bind; plus rapid II→II→III, fit, 1:1, and focus
+regressions, and zero page exceptions):
+- Local build, three geometries, ALL PASS each: window
+  1920×1048 (viewport 1788×758), 1920×985 (1788×747),
+  1280×800 (1186×606 — floor binds for all five eras there,
+  era-5 included, s=0.600).
+- Live URL after deploy, ALL PASS: 1920×1048 and 1920×985.
+- One instrument failure, diagnosed and recorded rather than
+  smoothed: the first live 1920×985 run failed era-1 alone
+  (camera at the initial fit, no highlight, no exception —
+  the signature of a click that never landed: the harness
+  measured the button, the late claims banner shifted the
+  layout, the dispatch missed). The harness now hit-tests
+  with elementFromPoint before dispatching and waits for the
+  banner to settle; the re-run passes era-1 at exactly intent
+  (s=0.6000 tx=532.8 ty=−363.3). A second instrument caveat:
+  an orphaned headless Chrome from this pass's first probe
+  (its SSH session died mid-run) held port 9333, so the first
+  "1920×985" and "1280×800" local runs silently re-tested
+  1920×1048; caught because the reported viewport size was
+  identical across window sizes, fixed with per-run debug
+  ports, fresh profiles, and a browser-geometry assertion in
+  the acceptance itself. The ALL PASS results above are from
+  the corrected runs.
+- Stub sim (secondary): sim-fix-check.js updated to the new
+  intent, ALL PASS, standing regressions green.
+
+New page: index.html sha256
+5be3976a9d95c486f6fb9149e350c7aaf30e548926b404a0781b44faf5c62837
+(509,785 chars; 512,266 bytes on the wire).
+
+Landed: commit 1e045d43b7e7ba0747fa0692e4a73776699bfb95 on
+wbic16/singularity-watch@exo (parent 2d8ff96, fast-forward push
+from the hub checkout of record ~/sw-techtree; files:
+tech-tree/index.html, tech-tree/build_civ.py). Deployed by the
+EE 1450 mechanics: awsbox /source/singularity-watch
+fast-forwarded 2a0029a → 1e045d4, on-box hashes verified (page
+5be3976a..., tree d6553d63...), claims service restarted
+(production store still absent — F10 clean). Public claims leg
+unchanged: still awaiting Will's nginx /tech-tree/api/ proxy
+step; R10's three node power claims remain Will's data call.
+
+External verification (raw bytes, fetched from aletheia-core):
+https://singularitywatch.org/tech-tree/ returns 512,266 bytes
+with sha256 5be3976a9d95c486f6fb9149e350c7aaf30e548926b404a0781b44faf5c62837
+— byte-identical to the built artifact. Markers in the raw
+bytes: 50 tiles, 1 plane viewport, 5 era range bars, 234
+data-showtree, __PAGE_JS__ 0, addEventListener 29,
+"frameRect(r, false)" ×1, "frameRect(r, true)" ×0, "JUMP_MIN"
+×3, "if (s < sFloor) s = sFloor" ×1, footer "One-plane layout
+· EE 1554", spine "Seed: 2,000 W in 2027". Remaining leg, named
+plainly: the coordinator's browser re-pass over THIS build is
+the closing verification for FIX-1, as with EE 1548/1550/1552
+— with the difference that the acceptance intent it should
+judge against is now the floored framing above, already
+passing in an independent real-browser run.
