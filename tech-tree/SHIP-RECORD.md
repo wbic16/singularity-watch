@@ -250,7 +250,29 @@ tile exactly at the viewport center and raises scale 0.24 → 0.6.
 
 New page: index.html sha256
 726a001cb0c123dfcdc063dc92e5613867f2286ebc74d304d37079ff8c2ccd9d
-(511,335 bytes). Deploy runs the EE 1450 mechanics (deploy-civ.sh,
-tree sha unchanged + new page sha); the live pan/zoom leg is
-exercised by a coordinator-run browser session after deploy — this
-record's verification is raw-byte + simulation, and says so.
+(511,335 chars; 513,989 bytes on the wire — multibyte UTF-8).
+
+Landed: commit f34792576bfcfcdb89b939032bb572e39537cf51 on
+wbic16/singularity-watch@exo (parent 39b9290 — an Emise-font merge
+had advanced exo since the synthesis ship; fast-forward push from
+the hub checkout of record ~/sw-techtree; files:
+tech-tree/index.html, tech-tree/build_civ.py,
+tech-tree/SHIP-RECORD.md). Deployed by the EE 1450 mechanics:
+awsbox /source/singularity-watch fast-forwarded dcd2613 → f347925,
+on-box hashes verified (page 726a001c…, tree d6553d63…), claims
+service restarted (production store still absent — F10 clean).
+Public claims leg unchanged: still awaiting Will's nginx
+/tech-tree/api/ proxy step.
+
+External verification (raw bytes, fetched from aletheia-core):
+https://singularitywatch.org/tech-tree/ returns 513,989 bytes with
+sha256 726a001cb0c123dfcdc063dc92e5613867f2286ebc74d304d37079ff8c2ccd9d
+— byte-identical to the built artifact. Markers in the raw bytes:
+50 tiles, 5 era panels, 5 viewports, 5 world layers, 20 viewport
+control buttons, 232 scroll entries, 234 data-showtree,
+51 data-scrolljump, __PAGE_JS__ 0, addEventListener 27, footer
+"Civ III layout · EE 1546". Remaining leg, named plainly: the live
+pan/zoom interaction itself is exercised by a coordinator-run
+browser session after this deploy; this record's evidence is
+raw-byte identity + the node camera simulation above, not an
+executed browser pass.
