@@ -180,3 +180,77 @@ no executed browser session has yet run the restored JS (arrows
 drawing, drawer, claims rendering) — the code is syntax-checked and
 its static hooks verified, the same evidence class the EE 1450 ship
 recorded for its arrows, plus the substitution fix that ship lacked.
+
+## Viewport ship — 2D zoom / pan (EE 1546, 2026-11-29)
+
+Authorizing statement (Will Prime, main chat, verbatim, 2026-11-29
+12:15 CST): "this is improving, but it still falls short - needs 2D
+zoom / pan for a viewport into the singularity's plan".
+
+What changed (presentation only — tree.json sha256 d6553d63… and
+layout.json placement untouched):
+
+- Each era panel is now a viewport: a clipped frame holding ONE world
+  layer (the tile stage AND the arrow SVG), moved by a single CSS
+  transform (translate + scale), so tiles and arrows stay in register
+  at every zoom. Each era keeps its own camera; the All-eras tab shows
+  the five viewports stacked, per-era arrangement preserved.
+- Uniform tile cells: tiles are now 248×456px (TILE_H estimated per
+  tile at build time from content — name/unlocks/chips/cross-chips —
+  and the build asserts every tile's estimate fits its cell). A tile's
+  world rectangle is therefore a pure function of the layout data:
+  x = 10 + (col−1)·312, y = 10 + (row−1)·490. Era world sizes:
+  era-1 1204×2926, era-2 1204×2436, era-3 892×2436, era-4 892×1946,
+  era-5 1204×1456.
+- Arrows are drawn ONCE, in world coordinates computed from that
+  derivation — the live-DOM measurement (getBoundingClientRect) the
+  earlier passes used is gone, so arrows are correct at every zoom by
+  construction and hidden panels draw correctly too. Stroke widths
+  are compensated per camera (--sw / --swh custom properties =
+  1.6/scale, 2.6/scale; arrowheads are sized in stroke-width units
+  and follow), so lines hold a constant screen width instead of
+  ballooning.
+- Interactions: drag to pan (mouse + touch, tracked on window so a
+  plain tile click keeps its target; a real drag suppresses the
+  click it started on), wheel zooms toward the cursor, pinch zooms
+  on touch, on-screen + / − / Fit / 1:1 controls per panel, keyboard
+  on a focused viewport (arrows pan, +/− zoom, 0 resets — labelled in
+  the on-panel hint). Zoom limits 0.1×–2.5×; pan is clamped so at
+  least 100px of the plane always stays reachable — the plane cannot
+  be lost. First open of an era fits the whole era; switching eras
+  restores that era's camera.
+- Selection drives the camera: "Show on tree ▸", cross-era chips,
+  the jump box, name links, and #node- deep links center the selected
+  tile in its era's viewport (raising the scale to 0.6 when jumping
+  from further out). Search dim/highlight, the drawer, and claim
+  forms work unchanged inside the viewport model.
+- Static leg preserved: the viewport behavior is gated on a .vp-live
+  class the page script adds per panel as it initializes it. Without
+  JS (or if init fails for a panel) that panel renders as the plain
+  static grid — tiles uniform-height now, otherwise the same bytes a
+  no-JS reader saw before. The 1D scroll is untouched.
+
+Placeholder check (the EE 1450 lesson, now enforced in the builder):
+build_civ.py asserts after substitution that none of its 15 template
+tokens survive into the output, that addEventListener occurs ≥10
+times, and that tile/viewport counts are exact. This build: all
+tokens substituted (__PAGE_JS__ 0 in output), addEventListener 27.
+
+Local verification (pre-deploy): node --check on the extracted page
+script passes. Static geometry proof over the built bytes: every
+tile's inline grid-column/grid-row equals the LAYOUT data the JS
+uses; every tile rectangle lies inside its era's world; stage and
+SVG sizes equal the WORLD data; all 48 in-era edges run left→right
+in world coordinates. Camera simulation in node (the page's own
+fit/zoom/clamp/focus functions over stub viewports): era-1 fit
+frames the whole world (s=0.234, inside the frame); zoom toward a
+point keeps that world point fixed on screen (drift 0); pan clamps
+keep ≥100px of the plane reachable; focusTile centers the target
+tile exactly at the viewport center and raises scale 0.24 → 0.6.
+
+New page: index.html sha256
+726a001cb0c123dfcdc063dc92e5613867f2286ebc74d304d37079ff8c2ccd9d
+(511,335 bytes). Deploy runs the EE 1450 mechanics (deploy-civ.sh,
+tree sha unchanged + new page sha); the live pan/zoom leg is
+exercised by a coordinator-run browser session after deploy — this
+record's verification is raw-byte + simulation, and says so.

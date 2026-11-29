@@ -36,6 +36,27 @@ drawer, claims, or jump ever ran on the live page (verified in the
 shipped bytes: 0 addEventListener, 0 fetch). The substitution is now
 made, restoring the designed interactivity; the static rendering is
 unchanged, so nothing a no-JS reader saw is lost.
+
+Viewport pass (2026-11-29, Will: "needs 2D zoom / pan for a viewport
+into the singularity's plan"): each era panel becomes a viewport — a
+clipped frame holding ONE world layer (tile stage + arrow SVG) that a
+single CSS transform (translate + scale) moves as a unit, so tiles
+and arrows stay in register at every zoom. Tiles get a uniform cell
+height (TILE_H, estimated per tile at build time from content and
+asserted to fit), which makes every tile's world rectangle a pure
+function of the layout data: x = PAD + (col-1)*(TILE_W+GAP_X),
+y = PAD + (row-1)*(TILE_H+GAP_Y). Arrows are drawn once, in world
+coordinates, from that derivation — never measured from the live DOM
+— with stroke widths compensated in JS (--sw/--swh custom properties)
+so lines and arrowheads hold a constant screen width at every zoom.
+Interactions: drag/pinch/wheel pan+zoom toward the cursor, on-screen
++/−/Fit/1:1 controls, arrow-key pan, 0 reset. "Show on tree", search
+jumps, cross-era chips, and deep links drive the camera so the
+selected tile lands centered in its era's viewport. The viewport is
+an enhancement layer: without JS the page renders exactly the static
+grid + scroll it did before (the .vp-live class, added by the page
+script per panel as it initializes, is what turns clipping and
+transforms on).
 """
 import hashlib
 import html
@@ -85,6 +106,41 @@ def main():
         cross_out.setdefault(e["from"], []).append(e)
         cross_in.setdefault(e["to"], []).append(e)
 
+    # ---- viewport cell metrics: uniform tiles make every tile's world
+    # rectangle a pure function of the layout data (see module docstring).
+    TILE_W, TILE_H, GAP_X, GAP_Y, PAD = 248, 456, 64, 34, 10
+
+    def est_tile_h(n):
+        """Conservative rendered-height estimate (px) for one tile's
+        content under the page's CSS, used to prove TILE_H fits."""
+        import math
+        subs = [s for s in nodes if s.get("part_of") == n["id"]]
+        head = 26 * max(1, math.ceil(len(n["name"]) / 16))
+        unl = 7 + 22.5 * min(4, max(1, math.ceil(len(n["unlocks"]) / 29)))
+        cw = len(n["grounding"]) * 6.5 + 22 + (55 if n["spine"] else 72)
+        if n.get("power_w"):
+            cw += len(build_page.fmt_w(n["power_w"])) * 6.5 + 22
+        if n.get("progress"):
+            cw += 95
+        chips = 5 + 25 * max(1, math.ceil(cw / 215))
+        sub = 23 if subs else 0
+        xc = len(cross_out.get(n["id"], [])) + len(cross_in.get(n["id"], []))
+        xch = (7 + 31 * xc) if xc else 0
+        return 24 + head + unl + chips + sub + xch + 32
+
+    for n in nodes:
+        if not n.get("part_of"):
+            est = est_tile_h(n)
+            assert est <= TILE_H - 8, f"tile {n['id']} est {est}px exceeds cell {TILE_H}px"
+
+    def world_size(era_id):
+        mem = [tiles[n["id"]] for n in nodes
+               if n["era"] == era_id and not n.get("part_of")]
+        cols = max(t["col"] for t in mem)
+        rows = max(t["row"] for t in mem)
+        return (2 * PAD + cols * TILE_W + (cols - 1) * GAP_X,
+                2 * PAD + rows * TILE_H + (rows - 1) * GAP_Y, cols, rows)
+
     def esc(s):
         return html.escape(str(s))
 
@@ -132,15 +188,28 @@ def main():
         mem = [n for n in nodes if n["era"] == era["id"] and not n.get("part_of")]
         mem.sort(key=lambda n: (tiles[n["id"]]["col"], tiles[n["id"]]["row"]))
         ncol = max(tiles[n["id"]]["col"] for n in mem)
+        ww, wh, _, _ = world_size(era["id"])
         panels.append(f"""<section class="erapanel" id="panel-{era['id']}" data-era="{era['id']}">
 <div class="sechead"><div class="eyebrow">{esc(era['window'])}</div>
 <h2>{esc(era['name'])}</h2></div>
 <p class="note">{esc(era['blurb'])}</p>
-<div class="stagewrap"><div class="stage" data-stage="{era['id']}"
-  style="grid-template-columns:repeat({ncol},248px)">
-<svg class="arrows" data-arrows="{era['id']}" aria-hidden="true"></svg>
+<div class="viewport" data-viewport="{era['id']}" tabindex="0"
+  aria-label="Era viewport — drag to pan, scroll to zoom, arrow keys pan, 0 resets the view">
+<div class="world" data-world="{era['id']}" style="width:{ww}px;height:{wh}px">
+<div class="stage" data-stage="{era['id']}"
+  style="width:{ww}px;height:{wh}px;grid-template-columns:repeat({ncol},248px);grid-auto-rows:{TILE_H}px">
+<svg class="arrows" data-arrows="{era['id']}" width="{ww}" height="{wh}"
+  viewBox="0 0 {ww} {wh}" aria-hidden="true"></svg>
 {''.join(tile(n) for n in mem)}
 </div></div>
+<div class="vcontrols" data-vcontrols="{era['id']}">
+<button type="button" data-vp="zin" aria-label="Zoom in">+</button>
+<button type="button" data-vp="zout" aria-label="Zoom out">−</button>
+<button type="button" data-vp="fit" aria-label="Fit the whole era in the viewport">Fit</button>
+<button type="button" data-vp="reset" aria-label="Reset view to 100 percent">1:1</button>
+</div>
+<div class="vhint">Drag to pan · scroll to zoom · arrow keys pan · +/− zoom · 0 resets</div>
+</div>
 </section>""")
 
     tabs = "".join(
@@ -221,6 +290,14 @@ views at once.</p>
         "dependents": dependents[n["id"]],
         "subs": [s["id"] for s in nodes if s.get("part_of") == n["id"]],
     } for n in nodes}
+    layout_js = {tid: {"era": t["era"], "col": t["col"], "row": t["row"]}
+                 for tid, t in tiles.items()}
+    world_js = {}
+    for era in tree["eras"]:
+        ww, wh, cols, rows = world_size(era["id"])
+        world_js[era["id"]] = {"w": ww, "h": wh, "cols": cols, "rows": rows}
+    metrics_js = {"tileW": TILE_W, "tileH": TILE_H, "gapX": GAP_X,
+                  "gapY": GAP_Y, "pad": PAD}
     ee = ee_now()
     page = TEMPLATE.replace("__THEMES__", build_page.theme_blocks())
     page = page.replace("__SUBTITLE__", esc(tree["subtitle"]))
@@ -231,8 +308,22 @@ views at once.</p>
     page = page.replace("__ONED__", oned_html)
     page = page.replace("__DATA_JSON__", json.dumps(data))
     page = page.replace("__EDGES_JSON__", json.dumps(layout["edges_in"]))
+    page = page.replace("__LAYOUT_JSON__", json.dumps(layout_js))
+    page = page.replace("__WORLD_JSON__", json.dumps(world_js))
+    page = page.replace("__METRICS_JSON__", json.dumps(metrics_js))
+    page = page.replace("__TILEH__", str(TILE_H))
     page = page.replace("__PAGE_JS__", PAGE_JS)
     page = page.replace("__EE__", str(ee))
+    # Placeholder check (the EE 1450 lesson): no template token may
+    # survive into the shipped bytes, and the script must be real.
+    for token in ("__THEMES__", "__SUBTITLE__", "__TABS__", "__PANELS__",
+                  "__ENDPOINT__", "__SPINE__", "__ONED__", "__DATA_JSON__",
+                  "__EDGES_JSON__", "__LAYOUT_JSON__", "__WORLD_JSON__",
+                  "__METRICS_JSON__", "__TILEH__", "__PAGE_JS__", "__EE__"):
+        assert token not in page, f"unsubstituted placeholder {token}"
+    assert page.count("addEventListener") >= 10, "page script looks truncated"
+    assert page.count('data-viewport=') == 5, "viewport count != 5"
+    assert page.count('class="tile"') == 50, "tile count != 50"
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(page)
     print(f"wrote {OUT} ({len(page)} bytes, {len(nodes)} nodes, "
@@ -277,14 +368,33 @@ a { color:var(--link); } a:hover { color:var(--linkhover); }
 .eratab { background:var(--input); color:var(--fg); border:1px solid var(--line);
   border-radius:999px; padding:8px 16px; cursor:pointer; font:inherit; }
 .eratab.on { background:var(--accent); color:var(--accentfg); border-color:var(--accent); font-weight:700; }
-.stagewrap { overflow-x:auto; padding:6px 2px 14px; }
-.stage { display:grid; gap:34px 64px; position:relative; width:max-content; padding:10px; }
+.viewport { overflow-x:auto; padding:6px 2px 14px; position:relative; }
+.world { position:relative; }
+.erapanel.vp-live .viewport { overflow:hidden; height:min(76vh,760px); padding:0;
+  border:1px solid var(--line); border-radius:12px; cursor:grab; touch-action:none; }
+.erapanel.vp-live .viewport.grabbing { cursor:grabbing; }
+.erapanel.vp-live .viewport:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+.erapanel.vp-live .world { position:absolute; left:0; top:0; transform-origin:0 0; will-change:transform; }
+.world.anim { transition:transform .38s cubic-bezier(.2,.7,.25,1); }
+.vcontrols { display:none; }
+.erapanel.vp-live .vcontrols { display:flex; gap:6px; position:absolute; top:10px; right:10px; z-index:6; }
+.vcontrols button { background:var(--input); color:var(--fg); border:1px solid var(--line);
+  border-radius:8px; min-width:38px; height:38px; padding:0 10px; cursor:pointer; font:inherit; font-size:1.05em; }
+.vcontrols button:hover { border-color:var(--accent); }
+.vhint { display:none; }
+.erapanel.vp-live .vhint { display:block; position:absolute; left:10px; bottom:8px; z-index:6;
+  color:var(--dim); font-size:.82em; background:var(--bg); padding:2px 8px; border-radius:999px;
+  border:1px solid var(--line); opacity:.92; pointer-events:none; }
+.stage { display:grid; gap:34px 64px; position:relative; padding:10px; }
 svg.arrows { position:absolute; inset:0; pointer-events:none; overflow:visible; }
-svg.arrows path { fill:none; stroke:var(--dim); stroke-width:1.6; opacity:.55; }
-svg.arrows path.hot { stroke:var(--accent); stroke-width:2.6; opacity:1; }
+svg.arrows path { fill:none; stroke:var(--dim); stroke-width:var(--sw,1.6); opacity:.55; }
+svg.arrows path.hot { stroke:var(--accent); stroke-width:var(--swh,2.6); opacity:1; }
 svg.arrows marker path { fill:var(--dim); stroke:none; }
 .tile { border:1px solid var(--line); background:var(--panel); border-radius:10px;
-  padding:12px 14px; width:248px; cursor:pointer; position:relative; z-index:1; }
+  padding:12px 14px; width:248px; height:__TILEH__px; overflow:hidden;
+  display:flex; flex-direction:column;
+  cursor:pointer; position:relative; z-index:1; }
+.tile .scrollbtn { margin-top:auto; align-self:flex-start; }
 .tile:hover { border-color:var(--accent); }
 .tile.sel { outline:3px solid var(--accent); outline-offset:2px; }
 .tile.claimed { border-color:var(--completed); }
@@ -366,6 +476,9 @@ footer { margin-top:56px; color:var(--dim); border-top:1px solid var(--line); pa
   <p class="sub">__SUBTITLE__</p>
   <p class="sub">Laid out like a science advisor screen: one panel per era, technologies as
   tiles flowing left → right by dependency depth, prerequisite arrows drawn tile → tile.
+  Each era panel is a viewport into the plan: drag to pan, scroll or pinch to zoom, use the
+  +/−/Fit/1:1 controls or the arrow keys — and when you jump to a step from the scroll or
+  the search, the viewport moves so its tile is in front of you.
   Prerequisites that cross an era boundary ride the tile edge as markers — follow one and
   the tree turns the page for you. Select any tile for its full record: criterion,
   coordinate, what it unlocks, and the steps beneath it. The same tree is printed in full
@@ -417,6 +530,9 @@ singularity-watch repository (tech-tree/).
 "use strict";
 var DATA = __DATA_JSON__;
 var EDGES_IN = __EDGES_JSON__;
+var LAYOUT = __LAYOUT_JSON__;
+var WORLD = __WORLD_JSON__;
+var METRICS = __METRICS_JSON__;
 __PAGE_JS__
 </script>
 </body>
@@ -447,23 +563,40 @@ function activateEra(era) {
   $all('.erapanel').forEach(function (p) {
     p.style.display = (era === 'all' || p.getAttribute('data-era') === era) ? '' : 'none';
   });
-  requestAnimationFrame(drawAllArrows);
+  // A panel that just became visible may need its first fit.
+  $all('.erapanel').forEach(function (p) {
+    if (p.style.display !== 'none') ensureFit(p.getAttribute('data-era'));
+  });
 }
 $all('.eratab').forEach(function (b) {
   b.addEventListener('click', function () { activateEra(b.getAttribute('data-era-tab')); });
 });
 
-// ---------- prerequisite arrows inside each era panel (SVG over the tile grid)
+// ---------- world geometry: tile rectangles from the layout data alone.
+// Tiles are uniform cells, so a tile's world rectangle is a pure function
+// of its (col, row) — no DOM measurement anywhere, which is what lets the
+// arrows be drawn once, in world coordinates, and stay in register with
+// the tiles under any camera transform.
+function tileRect(id) {
+  var L = LAYOUT[id];
+  if (!L) return null;
+  return {
+    era: L.era,
+    x: METRICS.pad + (L.col - 1) * (METRICS.tileW + METRICS.gapX),
+    y: METRICS.pad + (L.row - 1) * (METRICS.tileH + METRICS.gapY),
+    w: METRICS.tileW, h: METRICS.tileH
+  };
+}
+
+// ---------- prerequisite arrows, drawn once per era in world coordinates
 var SVGNS = 'http://www.w3.org/2000/svg';
 function drawArrows(era) {
-  var stage = document.querySelector('[data-stage="' + era + '"]');
   var svg = document.querySelector('[data-arrows="' + era + '"]');
-  if (!stage || !svg || stage.offsetParent === null) return;
+  if (!svg) return;
   while (svg.firstChild) svg.removeChild(svg.firstChild);
-  var sr = stage.getBoundingClientRect();
-  svg.setAttribute('width', stage.scrollWidth);
-  svg.setAttribute('height', stage.scrollHeight);
-  svg.setAttribute('viewBox', '0 0 ' + stage.scrollWidth + ' ' + stage.scrollHeight);
+  svg.setAttribute('width', WORLD[era].w);
+  svg.setAttribute('height', WORLD[era].h);
+  svg.setAttribute('viewBox', '0 0 ' + WORLD[era].w + ' ' + WORLD[era].h);
   var defs = document.createElementNS(SVGNS, 'defs');
   var marker = document.createElementNS(SVGNS, 'marker');
   marker.setAttribute('id', 'ah-' + era);
@@ -476,13 +609,11 @@ function drawArrows(era) {
   mp.setAttribute('fill', 'var(--dim)');
   marker.appendChild(mp); defs.appendChild(marker); svg.appendChild(defs);
   EDGES_IN.forEach(function (e) {
-    var a = document.getElementById('node-' + e.from);
-    var b = document.getElementById('node-' + e.to);
-    if (!a || !b) return;
     if (DATA[e.from].era !== era) return;
-    var ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
-    var x1 = ra.right - sr.left, y1 = ra.top - sr.top + ra.height / 2;
-    var x2 = rb.left - sr.left, y2 = rb.top - sr.top + rb.height / 2;
+    var A = tileRect(e.from), B = tileRect(e.to);
+    if (!A || !B) return;
+    var x1 = A.x + A.w, y1 = A.y + A.h / 2;
+    var x2 = B.x, y2 = B.y + B.h / 2;
     var mx = Math.max(24, (x2 - x1) / 2);
     var p = document.createElementNS(SVGNS, 'path');
     p.setAttribute('d', 'M' + x1 + ',' + y1 + ' C' + (x1 + mx) + ',' + y1 + ' ' +
@@ -496,10 +627,209 @@ function drawArrows(era) {
 function drawAllArrows() {
   ['era-1', 'era-2', 'era-3', 'era-4', 'era-5'].forEach(drawArrows);
 }
+
+// ---------- viewports: one camera per era panel.
+// A camera is {s, tx, ty} with screen = world * s + t, applied as a single
+// transform on the world layer that holds BOTH the tile stage and the
+// arrow SVG, so the two can never drift out of register. Until a panel's
+// viewport initializes (or if the script fails), the panel renders as the
+// plain static grid — the viewport is an enhancement layer, added per
+// panel under .vp-live only once its handlers are live.
+var VPMIN = 0.1, VPMAX = 2.5;
+var viewports = {};   // era -> {el, world, svg, cam, fitted}
+function clampCam(era, cam) {
+  var vp = viewports[era];
+  var vw = vp.el.clientWidth, vh = vp.el.clientHeight;
+  cam.s = Math.min(VPMAX, Math.max(VPMIN, cam.s));
+  var sw = WORLD[era].w * cam.s, sh = WORLD[era].h * cam.s;
+  // Never let the plane be lost: at least 100px of it stays reachable.
+  cam.tx = Math.min(vw - 100, Math.max(100 - sw, cam.tx));
+  cam.ty = Math.min(vh - 100, Math.max(100 - sh, cam.ty));
+  return cam;
+}
+function applyCam(era, animate) {
+  var vp = viewports[era];
+  if (!vp) return;
+  clampCam(era, vp.cam);
+  vp.world.classList.toggle('anim', !!animate);
+  vp.world.style.transform =
+    'translate(' + vp.cam.tx + 'px,' + vp.cam.ty + 'px) scale(' + vp.cam.s + ')';
+  // Constant screen-space stroke: paths live in world coordinates, so
+  // divide the stroke by the zoom (arrowheads, sized in stroke-width
+  // units, follow automatically).
+  vp.svg.style.setProperty('--sw', (1.6 / vp.cam.s).toFixed(3));
+  vp.svg.style.setProperty('--swh', (2.6 / vp.cam.s).toFixed(3));
+}
+function fitCam(era, animate) {
+  var vp = viewports[era];
+  if (!vp || !vp.el.clientWidth) return;
+  var s = Math.min((vp.el.clientWidth - 16) / WORLD[era].w,
+                   (vp.el.clientHeight - 16) / WORLD[era].h);
+  vp.cam = { s: s,
+             tx: (vp.el.clientWidth - WORLD[era].w * s) / 2,
+             ty: (vp.el.clientHeight - WORLD[era].h * s) / 2 };
+  vp.fitted = true;
+  applyCam(era, animate);
+}
+function ensureFit(era) {
+  var vp = viewports[era];
+  if (vp && !vp.fitted && vp.el.clientWidth) fitCam(era, false);
+}
+function centerOn(era, wx, wy, s, animate) {
+  var vp = viewports[era];
+  if (!vp) return;
+  ensureFit(era);
+  vp.cam = { s: s || vp.cam.s,
+             tx: vp.el.clientWidth / 2 - wx * (s || vp.cam.s),
+             ty: vp.el.clientHeight / 2 - wy * (s || vp.cam.s) };
+  vp.fitted = true;
+  applyCam(era, animate);
+}
+// Move an era's camera so the given tile is centered in its viewport.
+function focusTile(era, id) {
+  var vp = viewports[era];
+  var r = tileRect(id);
+  if (!vp || !r) return;
+  ensureFit(era);
+  var s = vp.cam.s;
+  if (s < 0.5) s = 0.6;   // jumping from far out lands somewhere readable
+  centerOn(era, r.x + r.w / 2, r.y + r.h / 2, s, true);
+}
+function zoomAt(era, px, py, factor, animate) {
+  var vp = viewports[era];
+  if (!vp) return;
+  ensureFit(era);
+  var cam = vp.cam;
+  var ns = Math.min(VPMAX, Math.max(VPMIN, cam.s * factor));
+  var wx = (px - cam.tx) / cam.s, wy = (py - cam.ty) / cam.s;
+  vp.cam = { s: ns, tx: px - wx * ns, ty: py - wy * ns };
+  vp.fitted = true;
+  applyCam(era, animate);
+}
+function buildViewport(panel) {
+  var era = panel.getAttribute('data-era');
+  var el = panel.querySelector('[data-viewport]');
+  var world = panel.querySelector('[data-world]');
+  var svg = panel.querySelector('[data-arrows]');
+  if (!el || !world || !svg) return;
+  var vp = { el: el, world: world, svg: svg,
+             cam: { s: 1, tx: 0, ty: 0 }, fitted: false };
+  viewports[era] = vp;
+  panel.classList.add('vp-live');
+  // --- buttons
+  $all('[data-vp]', panel).forEach(function (b) {
+    b.addEventListener('click', function () {
+      var vw = el.clientWidth, vh = el.clientHeight;
+      var act = b.getAttribute('data-vp');
+      if (act === 'zin') zoomAt(era, vw / 2, vh / 2, 1.3, true);
+      else if (act === 'zout') zoomAt(era, vw / 2, vh / 2, 1 / 1.3, true);
+      else if (act === 'fit') fitCam(era, true);
+      else if (act === 'reset') centerOn(era, WORLD[era].w / 2, WORLD[era].h / 2, 1, true);
+    });
+  });
+  // --- wheel: zoom toward the cursor
+  el.addEventListener('wheel', function (e) {
+    e.preventDefault();
+    var rect = el.getBoundingClientRect();
+    var d = e.deltaY * (e.deltaMode === 1 ? 33 : 1);
+    zoomAt(era, e.clientX - rect.left, e.clientY - rect.top,
+           Math.pow(1.0016, -d), false);
+  }, { passive: false });
+  // --- drag to pan, pinch to zoom (pointer events unify mouse + touch)
+  var pointers = new Map();
+  var lastPinch = 0, moved = 0, suppressClickUntil = 0;
+  el.addEventListener('pointerdown', function (e) {
+    if (e.target.closest('.vcontrols')) return;
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    moved = 0;
+    // No setPointerCapture: move/up are tracked on window instead, so a
+    // plain click on a tile keeps its normal target and handlers.
+    if (pointers.size === 2) {
+      var pts = Array.from(pointers.values());
+      lastPinch = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+    }
+  });
+  window.addEventListener('pointermove', function (e) {
+    if (!pointers.has(e.pointerId)) return;
+    var prev = pointers.get(e.pointerId);
+    var dx = e.clientX - prev.x, dy = e.clientY - prev.y;
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    ensureFit(era);
+    if (pointers.size === 1) {
+      moved += Math.abs(dx) + Math.abs(dy);
+      if (moved > 2) {
+        el.classList.add('grabbing');
+        vp.cam.tx += dx; vp.cam.ty += dy;
+        vp.fitted = true;
+        applyCam(era, false);
+      }
+    } else if (pointers.size === 2) {
+      var pts = Array.from(pointers.values());
+      var dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      var rect = el.getBoundingClientRect();
+      var mxp = (pts[0].x + pts[1].x) / 2 - rect.left;
+      var myp = (pts[0].y + pts[1].y) / 2 - rect.top;
+      if (lastPinch > 0 && dist > 0) {
+        vp.cam.tx += dx / 2; vp.cam.ty += dy / 2;
+        applyCam(era, false);
+        zoomAt(era, mxp, myp, dist / lastPinch, false);
+      }
+      lastPinch = dist;
+      moved = 99;
+    }
+  });
+  function endPointer(e) {
+    if (pointers.delete(e.pointerId) && moved > 6) {
+      suppressClickUntil = Date.now() + 350;
+    }
+    if (!pointers.size) el.classList.remove('grabbing');
+  }
+  window.addEventListener('pointerup', endPointer);
+  window.addEventListener('pointercancel', endPointer);
+  // A real drag must not also select the tile it started on.
+  el.addEventListener('click', function (e) {
+    if (Date.now() < suppressClickUntil) {
+      e.stopPropagation();
+      e.preventDefault();
+    }
+  }, true);
+  // --- keyboard: arrows pan, +/− zoom, 0 resets (labelled in the hint)
+  el.addEventListener('keydown', function (e) {
+    if (e.target.closest('button, a, input, textarea, select')) return;
+    var vw = el.clientWidth, vh = el.clientHeight, handled = true;
+    ensureFit(era);
+    switch (e.key) {
+      case 'ArrowLeft': vp.cam.tx += 90; break;
+      case 'ArrowRight': vp.cam.tx -= 90; break;
+      case 'ArrowUp': vp.cam.ty += 90; break;
+      case 'ArrowDown': vp.cam.ty -= 90; break;
+      case '+': case '=': zoomAt(era, vw / 2, vh / 2, 1.25, true); return;
+      case '-': case '_': zoomAt(era, vw / 2, vh / 2, 1 / 1.25, true); return;
+      case '0': centerOn(era, WORLD[era].w / 2, WORLD[era].h / 2, 1, true); return;
+      default: handled = false;
+    }
+    if (handled) {
+      e.preventDefault();
+      vp.fitted = true;
+      applyCam(era, false);
+    }
+  });
+}
+function buildViewports() {
+  $all('.erapanel').forEach(function (panel) {
+    try { buildViewport(panel); } catch (err) {
+      if (window.console) console.warn('viewport init failed', err);
+    }
+  });
+}
 var resizeTimer = null;
 window.addEventListener('resize', function () {
   clearTimeout(resizeTimer);
-  resizeTimer = setTimeout(drawAllArrows, 150);
+  resizeTimer = setTimeout(function () {
+    for (var era in viewports) {
+      if (viewports[era].el.clientWidth) applyCam(era, false);
+    }
+  }, 150);
 });
 
 // ---------- selection + detail drawer
@@ -697,8 +1027,10 @@ function selectNode(id, scroll) {
   drawer.hidden = false;
   try { history.replaceState(null, '', '#node-' + id); } catch (e) {}
   if (scroll) {
-    var tile = document.getElementById('node-' + id);
-    if (tile) tile.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    // Drive the era's camera so the selected tile is centered in its
+    // viewport — selecting something off-screen without moving the
+    // camera would strand the selection outside the visible plane.
+    focusTile(n.era, id);
     drawer.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 }
@@ -825,7 +1157,11 @@ document.getElementById('jump-input').addEventListener('keydown', function (ev) 
   if (ev.key === 'Enter') doJump();
 });
 
-// ---------- init: era from hash or Era I; deep link selects the tile
+// ---------- init: viewports + arrows first (data-derived, so hidden
+// panels draw correctly too), then era from hash or Era I; deep link
+// selects the tile and drives its camera.
+buildViewports();
+drawAllArrows();
 activateEra('era-1');
 if (location.hash && location.hash.indexOf('#node-') === 0) {
   var hid = location.hash.slice(6);
