@@ -503,3 +503,113 @@ sha256 f80f16553345e51ea1e113c86970edcaeea2bd622b611967b2100de554c75175
 __PAGE_JS__ 0, addEventListener 29, frameRect present, markEra x3
 (definition + the 1:1 and focus-jump call sites), footer
 "One-plane layout · EE 1550", spine "Seed: 2,000 W in 2027".
+
+## FIX-1 second pass — era jumps land instantly; framing clamp-verified (EE 1552, 2026-11-29)
+
+Source: the coordinator's live re-pass over the EE 1550 build
+(2026-11-29 12:48–12:55 CST, real Chrome, 1920px window). FIX-2 was
+verified CLOSED in the client and is untouched here. FIX-1 was NOT
+closed: the top-row clipping was gone, but era framing in the real
+client contradicted the EE 1550 simulation — Era III's jump settled
+as whole-plan fit (repeated 4x from different starting views), Era
+II settled as whole-plan fit shifted right (empty black left, the
+depth-13 column partly clipped at the right edge), Era IV settled
+wide (depths 4–13), while narrow Era V framed tight and correct.
+
+Root cause — the composition step the EE 1550 simulation could not
+see. That simulation extracted the page's camera functions and
+asserted on the camera OBJECT after jumpToEra: frameRect ->
+centerOn -> applyCam, with clampCam in the path. Reproduced
+numerically for this pass, that object is exactly frameRect's
+intent at the observed 1735x700 frame for all five eras, and the
+clamp is a no-op on it (e.g. Era III: s=0.393, tx=79.8, ty=-1.1,
+margins T/B exactly 28.0). But applyCam(true) does not render the
+object — it renders a 0.38s CSS transition (.world.anim) TOWARD
+the object, and the stub viewport has no transition, so the sim
+verified the destination and never the arrival. In the client,
+every era click restarted the transition from wherever the
+previous one had reached (the re-pass clicked Era III four times),
+and a resize during flight snaps via applyCam(false) to the same
+destination only when the resize lands after the flight. The wide
+middle eras' targets (s 0.326 / 0.393 / 0.493 at 1735x700) sit
+close to whole-plan fit (0.286), so a mid-flight or restarted
+render reads as whole-plan fit, drifting right for the left-of-
+centre eras — B1/B2's exact shapes — while Era V's target (0.663)
+is far enough from fit to read as framed even mid-flight (B3).
+The sim-vs-client discrepancy is therefore not in frameRect's
+math and not in the clamp at the tested sizes: it is the animated
+transition sitting between the camera object the sim asserted on
+and the pixels the client showed.
+
+Fix, two parts. (1) Era jumps land instantly: jumpToEra now calls
+frameRect(r, false) — the discipline focusTile already used ("a
+selection jump lands in its exact centered state immediately,
+never caught mid-flight") — so for era jumps the rendered state
+and the camera object are one state, with no transition to catch,
+restart, or misread. (2) frameRect is clamp-verified: before
+applying, it runs its centered candidate through clampCam and
+shrinks the scale (2% steps, bounded) until the clamp is a no-op
+on the candidate, so the settled camera equals the framed intent
+at ANY frame size by construction — the clamp's reachability job
+can no longer silently reframe a targeted jump at sizes nobody
+tested. At every tested size the verification loop exits on its
+first iteration (the clamp was already inert there); it is a
+guarantee, not a behaviour change, at those sizes. One honest
+consequence of the geometry, stated rather than smoothed: at the
+intended Era II target the far-right neighbouring column is cut
+by the frame edge — neighbouring tiles legitimately fill and
+overflow a wide frame when a left-of-centre era is centred; that
+is ordinary viewport behaviour, not a clamp shift, and the
+composed sim now proves the settled camera is the intent, so the
+distinction is checkable rather than a matter of reading pixels.
+
+Evidence: sim-fix-check.js now runs the COMPOSED path (the exact
+handler sequence jumpToEra -> frameRect -> centerOn -> applyCam
+-> clampCam, the page's own functions extracted from the built
+bytes) at five frame sizes — the observed 1735x700 plus the four
+EE 1550 sizes (1400x700, 1512x760, 1200x420, 900x500) — and for
+every era asserts all four: extent inside the frame with >= 28px
+padding at the largest fitting scale (cap 1:1); settled camera
+== frameRect intent to <1e-9; clampCam a no-op on the settled
+camera; no .anim class added by the jump. 100/100 era assertions
+pass, plus the standing regressions: F2 fit fill unchanged
+(s=0.2860, 88.3% x 97.7% at 1400x700), F5 focusTile centers an
+extreme-row tile exactly, zoom-at-point drift 0, and all FIX-2
+highlight sequences (untouched code, re-verified). Settled
+cameras at the observed 1735x700: era-1 s=0.279 tx=699.5 ty=7.4;
+era-2 s=0.326 tx=467.5 ty=3.9; era-3 s=0.393 tx=79.8 ty=-1.1;
+era-4 s=0.493 tx=-583.2 ty=-8.5; era-5 s=0.663 tx=-1598.5
+ty=-21.0 — binding-axis margins exactly 28.0 throughout. Builder
+assertions in the shipped bytes: "frameRect(r, false)" present,
+"frameRect(r, true)" absent, "Clamp-verified" present, all EE
+1550 assertions standing; placeholder discipline unchanged
+(__PAGE_JS__ 0, addEventListener 29); the extracted page script
+passes node --check. Data untouched: tree.json sha256
+d6553d63...; layout.json sha256 2587caa3... — the fix reads the
+layout, it does not move it.
+
+New page: index.html sha256
+45ff151b3c24e0ddd3bdb1b0241a6614d553cec018fe58b26542c58fecae1693
+(508,350 chars; 510,819 bytes on the wire).
+
+Landed: commit 2a0029a3304d8a6660f21db8532ee6f2886dcfc8 on
+wbic16/singularity-watch@exo (parent aeb8fc0, fast-forward push
+from the hub checkout of record ~/sw-techtree; files:
+tech-tree/index.html, tech-tree/build_civ.py). Deployed by the
+EE 1450 mechanics: awsbox /source/singularity-watch fast-forwarded
+54e9826 -> 2a0029a, on-box hashes verified (page 45ff151b..., tree
+d6553d63...), claims service restarted (production store still
+absent — F10 clean). Public claims leg unchanged: still awaiting
+Will's nginx /tech-tree/api/ proxy step; R10's three node power
+claims remain Will's data call.
+
+External verification (raw bytes, fetched from aletheia-core):
+https://singularitywatch.org/tech-tree/ returns 510,819 bytes with
+sha256 45ff151b3c24e0ddd3bdb1b0241a6614d553cec018fe58b26542c58fecae1693
+— byte-identical to the built artifact. Markers in the raw bytes:
+50 tiles, 1 plane viewport, 5 era range bars, 234 data-showtree,
+__PAGE_JS__ 0, addEventListener 29, "frameRect(r, false)" x1,
+"frameRect(r, true)" x0, "Clamp-verified" x1, footer "One-plane
+layout · EE 1552", spine "Seed: 2,000 W in 2027". Remaining leg,
+named plainly: the coordinator's browser re-pass over THIS build
+is the closing verification for FIX-1, as with EE 1548/1550.
