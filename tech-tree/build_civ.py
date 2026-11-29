@@ -375,6 +375,12 @@ views at once.</p>
     assert "markEra(n.era)" in page, "FIX-2: focus-jump highlight sync missing"
     assert "markEra(LAYOUT[FIRST_TILE].era)" in page, \
         "FIX-2: 1:1 highlight sync missing"
+    # FIX-1 second pass (EE 1552): era jumps land instantly (the
+    # animated transition was the composition step the EE 1550
+    # simulation could not see), and framing is clamp-verified.
+    assert "frameRect(r, false)" in page, "FIX-1b: era jump must land instantly"
+    assert "frameRect(r, true)" not in page, "FIX-1b: animated era jump remains"
+    assert "Clamp-verified" in page, "FIX-1b: clamp-verified framing missing"
     assert page.count('<div class="viewport" data-viewport=') == 1, \
         "viewport count != 1 (single plane)"
     # Counted on the button markup itself: the page script also
@@ -644,10 +650,25 @@ var FRAME_PAD = 28;   // screen px of breathing room around a framed extent
 function frameRect(r, animate) {
   if (!vp || !vp.el.clientWidth || !vp.el.clientHeight) return;
   ensureFit();
-  var s = Math.min((vp.el.clientWidth - 2 * FRAME_PAD) / (r.x1 - r.x0),
-                   (vp.el.clientHeight - 2 * FRAME_PAD) / (r.y1 - r.y0));
+  var vw = vp.el.clientWidth, vh = vp.el.clientHeight;
+  var s = Math.min((vw - 2 * FRAME_PAD) / (r.x1 - r.x0),
+                   (vh - 2 * FRAME_PAD) / (r.y1 - r.y0));
   s = Math.min(1, Math.max(VPMIN, s));   // framing never magnifies past 1:1
-  centerOn((r.x0 + r.x1) / 2, (r.y0 + r.y1) / 2, s, animate);
+  // Clamp-verified (EE 1552): applyCam runs every camera through
+  // clampCam, whose job is keeping the plane reachable — never
+  // reframing a targeted jump. Shrink the scale until the clamp is
+  // a no-op on the centered candidate, so the settled camera is
+  // exactly the framed intent at ANY frame size, not merely the
+  // sizes the simulation has tested.
+  var cx = (r.x0 + r.x1) / 2, cy = (r.y0 + r.y1) / 2;
+  for (var i = 0; i < 24; i++) {
+    var cand = { s: s, tx: vw / 2 - cx * s, ty: vh / 2 - cy * s };
+    var cl = clampCam({ s: cand.s, tx: cand.tx, ty: cand.ty });
+    if (cl.s === cand.s && cl.tx === cand.tx && cl.ty === cand.ty) break;
+    if (s <= VPMIN) break;
+    s *= 0.98;
+  }
+  centerOn(cx, cy, s, animate);
 }
 // The .eratab highlight names the camera's current targeted subject.
 // It is set by every targeted camera move — an era jump (that era),
@@ -665,7 +686,20 @@ function markEra(era) {
 function jumpToEra(era, btn) {
   var r = ERA_RECT[era];
   if (!r || !vp) return;
-  frameRect(r, true);
+  // Land instantly, never animated (EE 1552). The EE 1550 fix was
+  // verified by a simulation whose stub viewport has no CSS
+  // transition: it asserted on the camera OBJECT after applyCam,
+  // which is the transition's destination. In a real client the
+  // rendered transform is the 0.38s .anim transition TOWARD that
+  // object, and the coordinator's re-pass caught it mid-flight —
+  // repeated era clicks restart the transition from wherever it
+  // had reached, so the wide middle eras (targets s 0.33–0.54 at
+  // desktop sizes, close to whole-plan fit at 0.286) read as
+  // whole-plan fit, shifted, while narrow Era V (0.66–0.72) read
+  // framed even mid-flight. focusTile already landed instantly
+  // for exactly this reason; era jumps now follow the same rule,
+  // so the rendered state and the camera object are one state.
+  frameRect(r, false);
   if (btn) markNav(btn);
 }
 $all('[data-era-jump]').forEach(function (b) {
