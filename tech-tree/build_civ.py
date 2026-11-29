@@ -77,6 +77,21 @@ a pure function of layout.json. The plane is 4324x2392 — wide and
 comparatively short, where the stacked era worlds were tall. The
 static leg is unchanged in spirit: without JS the plane renders as
 one wide readable grid the page can scroll horizontally.
+
+Era-frame fix pass (2026-11-29, EE 1550; coordinator's live browser
+pass over the single-plane build): two residual defects. FIX-1 —
+era jumps centered on the tiles' centroid at max(camera, 0.55);
+Era III's extent (1640 world units tall, centroid 56 units above
+its center) settled with its top row clipped at the frame's top
+edge. Era jumps now FRAME the era: scale and center are computed
+from the era's full tile extent (min/max over the layout data), so
+the whole extent lands inside the frame with padding. FIX-2 — the
+era buttons' active highlight was set only by era jumps and Fit,
+so it went stale after 1:1 and after cross-era focus jumps. The
+highlight now names the camera's current targeted subject and is
+synced on era jumps, fits, 1:1 (the first tile's era), and focus
+jumps (the focused tile's era); free drag/wheel/zoom leave it
+standing. Layout and tree data untouched.
 """
 import hashlib
 import html
@@ -349,9 +364,24 @@ views at once.</p>
     assert "DOMContentLoaded" in page, "F1: init is not DOMContentLoaded-disciplined"
     assert "addEventListener('load'" in page, "F1: load safety net missing"
     assert "user-select:none" in page, "F3: world-layer user-select missing"
+    # FIX-1/FIX-2 (EE 1550, the coordinator's live browser pass over
+    # the single-plane build): era jumps frame the era's full extent
+    # (no centroid centering at a fixed scale), and the era highlight
+    # is synced on 1:1 and on focus jumps.
+    assert "function frameRect" in page, "FIX-1: era framing missing"
+    assert "ERA_RECT" in page, "FIX-1: era extents missing"
+    assert "centerOn(E.cx, E.cy" not in page, "FIX-1: centroid jump remains"
+    assert "Math.max(vp.cam.s, 0.55)" not in page, "FIX-1: fixed-scale jump remains"
+    assert "markEra(n.era)" in page, "FIX-2: focus-jump highlight sync missing"
+    assert "markEra(LAYOUT[FIRST_TILE].era)" in page, \
+        "FIX-2: 1:1 highlight sync missing"
     assert page.count('<div class="viewport" data-viewport=') == 1, \
         "viewport count != 1 (single plane)"
-    assert page.count('data-era-jump=') == 5, "era jump button count != 5"
+    # Counted on the button markup itself: the page script also
+    # names the attribute (markEra's selector), so a bare
+    # 'data-era-jump=' count would over-count.
+    assert page.count('class="eratab" data-era-jump=') == 5, \
+        "era jump button count != 5"
     assert page.count('class="tile"') == 50, "tile count != 50"
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(page)
@@ -589,17 +619,53 @@ var ROMAN = { 'era-1': 'I', 'era-2': 'II', 'era-3': 'III', 'era-4': 'IV', 'era-5
 function win(n) { return n.start === n.end ? String(n.start) : n.start + '–' + n.end; }
 
 // ---------- era jumps: one plane, so the era buttons fly the camera
-// to that era's stretch of the plane (its tiles' centroid, at a
-// readable scale); the Fit button frames the whole plan at once.
+// to that era's stretch of the plane. A jump FRAMES its era: the
+// scale is chosen so the era's full tile extent sits inside the
+// frame with padding, centered on the extent's center. (The EE 1548
+// jump centered on the tiles' centroid at max(camera, 0.55) instead:
+// the centroid is not the extent's center — Era III's is 56 world
+// units above it — and an era's extent at 0.55 can be taller than
+// the frame — Era III's is 1640 world units = 902 screen px — so
+// its top row settled clipped at the frame's top edge, headings
+// cut. Found by the coordinator's live browser pass, EE 1550.)
+// Era extents are a pure function of the layout data, like tile
+// rectangles: min/max over the era's tiles.
+var ERA_RECT = {};
+for (var ek in LAYOUT) {
+  var EL = LAYOUT[ek];
+  var ER = ERA_RECT[EL.era] || (ERA_RECT[EL.era] =
+    { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity });
+  if (EL.x < ER.x0) ER.x0 = EL.x;
+  if (EL.y < ER.y0) ER.y0 = EL.y;
+  if (EL.x + METRICS.tileW > ER.x1) ER.x1 = EL.x + METRICS.tileW;
+  if (EL.y + METRICS.tileH > ER.y1) ER.y1 = EL.y + METRICS.tileH;
+}
+var FRAME_PAD = 28;   // screen px of breathing room around a framed extent
+function frameRect(r, animate) {
+  if (!vp || !vp.el.clientWidth || !vp.el.clientHeight) return;
+  ensureFit();
+  var s = Math.min((vp.el.clientWidth - 2 * FRAME_PAD) / (r.x1 - r.x0),
+                   (vp.el.clientHeight - 2 * FRAME_PAD) / (r.y1 - r.y0));
+  s = Math.min(1, Math.max(VPMIN, s));   // framing never magnifies past 1:1
+  centerOn((r.x0 + r.x1) / 2, (r.y0 + r.y1) / 2, s, animate);
+}
+// The .eratab highlight names the camera's current targeted subject.
+// It is set by every targeted camera move — an era jump (that era),
+// a whole-plan fit (the Fit tab), 1:1 (the first tile's era), and a
+// focus jump (the focused tile's era) — and left standing by free
+// drag/wheel/zoom, which do not retarget the subject. (EE 1548 set
+// it only on era jumps and Fit, so it went stale: after 1:1 or a
+// cross-era focus jump, the previously jumped era stayed lit.)
 function markNav(btn) {
   $all('.eratab').forEach(function (b) { b.classList.toggle('on', b === btn); });
 }
+function markEra(era) {
+  markNav(document.querySelector('[data-era-jump="' + era + '"]'));
+}
 function jumpToEra(era, btn) {
-  var E = WORLD.eras[era];
-  if (!E || !vp) return;
-  ensureFit();
-  var s = Math.max(vp.cam.s, 0.55);
-  centerOn(E.cx, E.cy, s, true);
+  var r = ERA_RECT[era];
+  if (!r || !vp) return;
+  frameRect(r, true);
   if (btn) markNav(btn);
 }
 $all('[data-era-jump]').forEach(function (b) {
@@ -759,12 +825,21 @@ function buildViewport() {
       var act = b.getAttribute('data-vp');
       if (act === 'zin') zoomAt(vw / 2, vh / 2, 1.3, true);
       else if (act === 'zout') zoomAt(vw / 2, vh / 2, 1 / 1.3, true);
-      else if (act === 'fit') fitCam(true);
+      else if (act === 'fit') {
+        fitCam(true);
+        markNav(document.querySelector('[data-plan-fit]'));
+      }
       else if (act === 'reset') {
         // 1:1 semantics, exact: full size, centered on the first tile.
+        // The highlight follows the subject: the first tile's era.
         var fr = FIRST_TILE ? tileRect(FIRST_TILE) : null;
-        if (fr) centerOn(fr.x + fr.w / 2, fr.y + fr.h / 2, 1, true);
-        else centerOn(WORLD.w / 2, WORLD.h / 2, 1, true);
+        if (fr) {
+          centerOn(fr.x + fr.w / 2, fr.y + fr.h / 2, 1, true);
+          markEra(LAYOUT[FIRST_TILE].era);
+        } else {
+          centerOn(WORLD.w / 2, WORLD.h / 2, 1, true);
+          markNav(null);
+        }
       }
     });
   });
@@ -846,7 +921,7 @@ function buildViewport() {
       case 'ArrowDown': vp.cam.ty -= 90; break;
       case '+': case '=': zoomAt(vw / 2, vh / 2, 1.25, true); return;
       case '-': case '_': zoomAt(vw / 2, vh / 2, 1 / 1.25, true); return;
-      case '0': fitCam(true); return;
+      case '0': fitCam(true); markNav(document.querySelector('[data-plan-fit]')); return;
       default: handled = false;
     }
     if (handled) {
@@ -1062,6 +1137,7 @@ function selectNode(id, scroll) {
     // viewport — selecting something off-screen without moving the
     // camera would strand the selection outside the visible plane.
     focusTile(id);
+    markEra(n.era);   // the highlight follows the camera's subject
     drawer.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 }
