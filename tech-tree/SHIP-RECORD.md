@@ -276,3 +276,126 @@ pan/zoom interaction itself is exercised by a coordinator-run
 browser session after this deploy; this record's evidence is
 raw-byte identity + the node camera simulation above, not an
 executed browser pass.
+
+## Single-plane ship — all eras, one view, bands of equivalent complexity (EE 1548, 2026-11-29)
+
+Direction (Will, 2026-11-29 12:24 CST, verbatim): "too tall - flow all
+eras into one view that tracks left to right in bands of equivalent
+complexity". The five stacked era viewports of the EE 1546 ship are
+replaced by ONE viewport over ONE world plane.
+
+Layout (layout_plane.py, new; layout.json regenerated): columns are
+dependency depth over the FULL anchor graph (longest path, sub
+prereqs mapped to their parent anchor) — one shared depth scale,
+0..13, for the whole tree. A note on the reading of the direction:
+the bands of equivalent complexity are the depth columns — every
+tile in a column sits at the same dependency depth, the same
+complexity stratum, whatever era it belongs to. (The alternative
+reading — eras as horizontal lanes — was measured and rejected on
+the direction's own terms: five era lanes at the tile size the
+content needs come to 4324x~7900, taller than the stacked worlds
+they replace; the depth-band plane is 4324x2392, wide and
+comparatively short, and it is the reading under which the plan
+itself "tracks left to right" through bands of increasing
+complexity.) Eras flow across the bands — their depth ranges overlap
+(era-1: depths 0-3, era-2: 2-5, era-3: 5-7, era-4: 8-10, era-5:
+10-13) — and stay readable as: an era chip on every tile, era range
+bars in the plane's axis strip, and era jump buttons that fly the
+camera to the era's tile centroid (at scale >= 0.55). Rows within a
+column are barycenter-ordered against ALL prerequisite neighbours.
+The per-era placement of layout_civ.py is superseded by this
+direction, not silently: it is preserved in git history and in
+layout-per-era-ee1546.json in the working tree.
+
+Plane: world 4324x2392 (was: five worlds, era-1 alone 1204x2926).
+Tiles are uniform 248x304 cells — the cross-era tile chips retire
+(every edge is drawn now), which shrank the worst tile's estimated
+content height to ~287px (builder asserts every tile fits its cell).
+Tiles sit at absolute world coordinates, a pure function of
+layout.json. Arrows: ALL 93 anchor prerequisite edges drawn in world
+coordinates (48 in-era at full strength, 45 cross-era fainter,
+class "cross"); depth strictly increases along every edge, so every
+arrow runs left->right (proven over the built bytes). The drawer's
+Depends-on / Required-by links keep the cross-era information the
+retired chips carried. Camera: the EE 1546 model carried over —
+one camera, drag/wheel/pinch/buttons/keyboard, stroke compensation,
+pan clamp; Fit frames the whole plan; focusTile centers selections;
+"Show on tree", search jumps, and #node- deep links drive the one
+camera. Static leg preserved: without JS the plane renders as one
+wide readable grid (the page may scroll horizontally), gated on
+.vp-live exactly as before. Data untouched: tree.json sha256
+d6553d63eaa72303b912400a442c781cbab416b7b6e9275bba69682af60f19c2.
+
+Acceptance fixtures F1-F5 (coordinator's live browser pass over the
+OUTGOING stacked build, 2026-11-29 12:23-12:29 CST; the machinery
+carries into this build, so the defects must not):
+- F1 first-load init: initialization is now DOMContentLoaded-
+  disciplined with a window-load safety net and an idempotent
+  buildViewport; the builder asserts all three in the shipped
+  bytes (DOMContentLoaded, addEventListener('load', "if (vp)
+  return"). The outgoing cause was undetermined from the page;
+  this build removes the race class rather than a diagnosed line.
+- F2 Fit framing: at a 1400x700 frame the fitted plane fills 88.3%
+  of the width and 97.7% of the height (outgoing Era I fit used
+  ~20% of the width). Trade-off, stated: at full-plan fit the tiles
+  render ~71x87px — an overview/map scale, headings not legible;
+  era jumps (>= 0.55) and 1:1 are the legible scales. Verified by
+  simulation of the page's own fit function.
+- F3 drag text selection: user-select:none on the world layer
+  (asserted in the shipped bytes); tile click unaffected.
+- F4 1:1 semantics, exact and documented in the hint and the
+  button's label: full size, centered on the first tile (the
+  depth-0 foundation anchor). Keyboard 0 now fits the whole plan.
+- F5 focus centering: focusTile centers on BOTH axes and lands
+  instantly (no CSS transition on selection jumps), so the landed
+  state is the centered state. Proven by simulation of the page's
+  own functions in a short 1200x420 frame for extreme-row tiles:
+  centers land exactly on the frame center.
+Passed-on-the-outgoing-build behaviours were preserved by
+construction and re-verified statically: zoom buttons enlarge with
+arrows attached (one world layer, one transform), drag moves tiles
++ arrows as one plane clipped by the frame, tile click opens the
+detail drawer, Show-on-tree / deep links / highlights drive the
+camera. Wheel/pinch zoom remains unverified in a real client (the
+browser harness has no wheel/pinch action) — the coordinator's
+browser pass over THIS build is the remaining leg, as before.
+
+Local verification (pre-deploy): node --check on the extracted page
+script passes. Static geometry proof over the built bytes: every
+tile's inline left/top equals layout.json; every tile rect inside
+the world; stage and SVG sizes equal the WORLD data; all 93 edges
+in the page's own EDGES JSON run strictly left->right; every tile's
+layout era equals its tree era. Camera simulation in node (the
+page's own functions extracted from the built bytes): fit frames
+the whole plan (s=0.2860 at 1400x700); zoom toward a point keeps
+that world point fixed (drift 0); focusTile centers extreme tiles
+exactly at two frame sizes; era-5 centroid jump centers exactly;
+1:1 lands at s=1 with the first tile centered; pan clamps hold.
+Placeholder check: builder asserts none of its 15 template tokens
+survive; this build: __PAGE_JS__ 0, addEventListener 29.
+
+New page: index.html sha256
+d7bd2437011677fdfd410ca8fa47d016043bc17da1b1389c03ddea332345a6a9
+(504,494 chars; 506,943 bytes on the wire — multibyte UTF-8).
+
+Landed: build commit 69802459410305eefb71d30171ea777b6ffdc7e9 and
+fixture commit a4d1e18b5634306e94e08dcbb6329624c4857758 on
+wbic16/singularity-watch@exo (parent 77e1147; fast-forward pushes
+from the hub checkout of record ~/sw-techtree; files:
+tech-tree/index.html, tech-tree/build_civ.py, tech-tree/layout.json,
+tech-tree/layout_plane.py). Deployed by the EE 1450 mechanics:
+awsbox /source/singularity-watch fast-forwarded f347925 -> a4d1e18,
+on-box hashes verified (page d7bd2437..., tree d6553d63...), claims
+service restarted (production store still absent — F10 clean).
+Public claims leg unchanged: still awaiting Will's nginx
+/tech-tree/api/ proxy step; R10's three node power claims remain
+Will's data call.
+
+External verification (raw bytes, fetched from aletheia-core):
+https://singularitywatch.org/tech-tree/ returns 506,943 bytes with
+sha256 d7bd2437011677fdfd410ca8fa47d016043bc17da1b1389c03ddea332345a6a9
+— byte-identical to the built artifact. Markers in the raw bytes:
+50 tiles, 0 era panels, 1 plane viewport, 7 band shades, 5 era
+range bars, 232 scroll entries, 234 data-showtree, __PAGE_JS__ 0,
+addEventListener 29, footer "One-plane layout · EE 1548", spine
+"Seed: 2,000 W in 2027".
