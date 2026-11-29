@@ -155,3 +155,28 @@ New page: index.html sha256
 0d1b09b29ef638d1770628c994336019d42f9a85fa80f5d8d84e41a06f768395
 (494,180 chars). Tree hash unchanged; deploy runs the EE 1450
 mechanics (deploy-civ.sh, tree sha + new page sha).
+
+Landed: commit dcd2613c656fde2d686bdb58440c0c76066313b1 on
+wbic16/singularity-watch@exo (parent 7dcec49, fast-forward push from
+the hub checkout of record ~/sw-techtree; files: tech-tree/index.html,
+tech-tree/build_civ.py, tech-tree/SHIP-RECORD.md). Deployed to awsbox
+by the EE 1450 mechanics: /source/singularity-watch fast-forwarded
+7dcec49 → dcd2613, on-box hashes verified (page 0d1b09b2…, tree
+d6553d63…), claims service restarted (production store still absent —
+empty store, F10 clean). Public claims leg unchanged: still awaiting
+Will's nginx /tech-tree/api/ proxy step; the page reports the service
+unreachable exactly as before.
+
+External verification (raw bytes, fetched from aletheia-core — NOT
+text extraction): https://singularitywatch.org/tech-tree/ returns
+496,772 bytes with sha256
+0d1b09b29ef638d1770628c994336019d42f9a85fa80f5d8d84e41a06f768395
+— byte-identical to the built artifact. Markers
+in the raw bytes: 50 tiles, 5 era panels, 232 scroll entries with
+line ids, 234 data-showtree, 51 data-scrolljump, __PAGE_JS__ 0,
+addEventListener 19, footer "Civ III layout · EE 1531", spine
+"Seed: 2,000 W in 2027". One leg remains unexercised, named plainly:
+no executed browser session has yet run the restored JS (arrows
+drawing, drawer, claims rendering) — the code is syntax-checked and
+its static hooks verified, the same evidence class the EE 1450 ship
+recorded for its arrows, plus the substitution fix that ship lacked.
