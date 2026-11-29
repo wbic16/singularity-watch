@@ -1,0 +1,772 @@
+{
+ "source_tree_sha256": "b8406ab2280b521d4d30aaeb83ad0390edd6f2ae83450f2512983ae83ca2cba5",
+ "note": "Layout data for the Civ III F6 rendering of the frozen 232-node tree. Tiles are the 50 anchors; subs render in the detail drawer under their anchor.",
+ "tiles": {
+  "phext-substrate": {
+   "era": "era-1",
+   "col": 1,
+   "row": 1,
+   "depth": 0
+  },
+  "billion-token-memory": {
+   "era": "era-1",
+   "col": 2,
+   "row": 1,
+   "depth": 1
+  },
+  "memory-integrity": {
+   "era": "era-1",
+   "col": 2,
+   "row": 2,
+   "depth": 1
+  },
+  "personal-agi": {
+   "era": "era-1",
+   "col": 2,
+   "row": 3,
+   "depth": 1
+  },
+  "ranch-compute": {
+   "era": "era-1",
+   "col": 3,
+   "row": 1,
+   "depth": 2
+  },
+  "substrate-surviving-identity": {
+   "era": "era-1",
+   "col": 3,
+   "row": 2,
+   "depth": 2
+  },
+  "ai-science": {
+   "era": "era-1",
+   "col": 3,
+   "row": 3,
+   "depth": 2
+  },
+  "exocortex-network": {
+   "era": "era-1",
+   "col": 3,
+   "row": 4,
+   "depth": 2
+  },
+  "aligned-agi": {
+   "era": "era-1",
+   "col": 3,
+   "row": 5,
+   "depth": 2
+  },
+  "agi-20-watts": {
+   "era": "era-1",
+   "col": 3,
+   "row": 6,
+   "depth": 2
+  },
+  "solar-hyperscaler": {
+   "era": "era-1",
+   "col": 4,
+   "row": 1,
+   "depth": 3
+  },
+  "superconductors": {
+   "era": "era-2",
+   "col": 2,
+   "row": 1,
+   "depth": 3
+  },
+  "autonomous-construction": {
+   "era": "era-2",
+   "col": 2,
+   "row": 2,
+   "depth": 3
+  },
+  "fusion-pilot": {
+   "era": "era-2",
+   "col": 2,
+   "row": 3,
+   "depth": 3
+  },
+  "longevity": {
+   "era": "era-2",
+   "col": 2,
+   "row": 4,
+   "depth": 3
+  },
+  "succession": {
+   "era": "era-2",
+   "col": 2,
+   "row": 5,
+   "depth": 3
+  },
+  "grid-storage": {
+   "era": "era-2",
+   "col": 3,
+   "row": 1,
+   "depth": 4
+  },
+  "heavy-launch": {
+   "era": "era-2",
+   "col": 3,
+   "row": 2,
+   "depth": 4
+  },
+  "robot-workforce": {
+   "era": "era-2",
+   "col": 3,
+   "row": 3,
+   "depth": 4
+  },
+  "global-solar": {
+   "era": "era-2",
+   "col": 4,
+   "row": 1,
+   "depth": 5
+  },
+  "fusion-grid": {
+   "era": "era-2",
+   "col": 4,
+   "row": 2,
+   "depth": 5
+  },
+  "carbon-removal": {
+   "era": "era-2",
+   "col": 4,
+   "row": 3,
+   "depth": 5
+  },
+  "bci": {
+   "era": "era-2",
+   "col": 1,
+   "row": 1,
+   "depth": 2
+  },
+  "lunar-base": {
+   "era": "era-3",
+   "col": 1,
+   "row": 1,
+   "depth": 5
+  },
+  "orbital-manufacturing": {
+   "era": "era-3",
+   "col": 1,
+   "row": 2,
+   "depth": 5
+  },
+  "orbital-solar-1": {
+   "era": "era-3",
+   "col": 1,
+   "row": 3,
+   "depth": 5
+  },
+  "closed-loop": {
+   "era": "era-3",
+   "col": 2,
+   "row": 1,
+   "depth": 6
+  },
+  "fusion-propulsion": {
+   "era": "era-3",
+   "col": 2,
+   "row": 2,
+   "depth": 6
+  },
+  "lunar-industry": {
+   "era": "era-3",
+   "col": 2,
+   "row": 3,
+   "depth": 6
+  },
+  "orbital-solar-fleet": {
+   "era": "era-3",
+   "col": 2,
+   "row": 4,
+   "depth": 6
+  },
+  "orbital-habitats": {
+   "era": "era-3",
+   "col": 3,
+   "row": 1,
+   "depth": 7
+  },
+  "mars-base": {
+   "era": "era-3",
+   "col": 3,
+   "row": 2,
+   "depth": 7
+  },
+  "asteroid-mining": {
+   "era": "era-3",
+   "col": 3,
+   "row": 3,
+   "depth": 7
+  },
+  "mass-drivers": {
+   "era": "era-3",
+   "col": 3,
+   "row": 4,
+   "depth": 7
+  },
+  "beamed-power": {
+   "era": "era-3",
+   "col": 3,
+   "row": 5,
+   "depth": 7
+  },
+  "self-replicating": {
+   "era": "era-4",
+   "col": 1,
+   "row": 1,
+   "depth": 8
+  },
+  "mercury-base": {
+   "era": "era-4",
+   "col": 1,
+   "row": 2,
+   "depth": 8
+  },
+  "outer-system": {
+   "era": "era-4",
+   "col": 1,
+   "row": 3,
+   "depth": 8
+  },
+  "interstellar-probes": {
+   "era": "era-4",
+   "col": 1,
+   "row": 4,
+   "depth": 8
+  },
+  "terraforming-mars": {
+   "era": "era-4",
+   "col": 2,
+   "row": 1,
+   "depth": 9
+  },
+  "venus-aerostats": {
+   "era": "era-4",
+   "col": 2,
+   "row": 2,
+   "depth": 9
+  },
+  "dyson-first": {
+   "era": "era-4",
+   "col": 2,
+   "row": 3,
+   "depth": 9
+  },
+  "swarm-coordination": {
+   "era": "era-4",
+   "col": 3,
+   "row": 1,
+   "depth": 10
+  },
+  "dyson-percent": {
+   "era": "era-5",
+   "col": 1,
+   "row": 1,
+   "depth": 10
+  },
+  "world-lines-preserved": {
+   "era": "era-5",
+   "col": 2,
+   "row": 1,
+   "depth": 11
+  },
+  "matrioshka": {
+   "era": "era-5",
+   "col": 2,
+   "row": 2,
+   "depth": 11
+  },
+  "starlifting": {
+   "era": "era-5",
+   "col": 2,
+   "row": 3,
+   "depth": 11
+  },
+  "dyson-ten": {
+   "era": "era-5",
+   "col": 3,
+   "row": 1,
+   "depth": 12
+  },
+  "stellar-husbandry": {
+   "era": "era-5",
+   "col": 3,
+   "row": 2,
+   "depth": 12
+  },
+  "kardashev-2": {
+   "era": "era-5",
+   "col": 4,
+   "row": 1,
+   "depth": 13
+  }
+ },
+ "edges_in": [
+  {
+   "from": "phext-substrate",
+   "to": "personal-agi"
+  },
+  {
+   "from": "personal-agi",
+   "to": "ranch-compute"
+  },
+  {
+   "from": "phext-substrate",
+   "to": "billion-token-memory"
+  },
+  {
+   "from": "ranch-compute",
+   "to": "solar-hyperscaler"
+  },
+  {
+   "from": "personal-agi",
+   "to": "agi-20-watts"
+  },
+  {
+   "from": "personal-agi",
+   "to": "aligned-agi"
+  },
+  {
+   "from": "personal-agi",
+   "to": "ai-science"
+  },
+  {
+   "from": "phext-substrate",
+   "to": "ai-science"
+  },
+  {
+   "from": "personal-agi",
+   "to": "exocortex-network"
+  },
+  {
+   "from": "phext-substrate",
+   "to": "exocortex-network"
+  },
+  {
+   "from": "grid-storage",
+   "to": "global-solar"
+  },
+  {
+   "from": "autonomous-construction",
+   "to": "robot-workforce"
+  },
+  {
+   "from": "fusion-pilot",
+   "to": "fusion-grid"
+  },
+  {
+   "from": "grid-storage",
+   "to": "fusion-grid"
+  },
+  {
+   "from": "robot-workforce",
+   "to": "carbon-removal"
+  },
+  {
+   "from": "fusion-pilot",
+   "to": "carbon-removal"
+  },
+  {
+   "from": "autonomous-construction",
+   "to": "heavy-launch"
+  },
+  {
+   "from": "lunar-base",
+   "to": "closed-loop"
+  },
+  {
+   "from": "orbital-manufacturing",
+   "to": "orbital-habitats"
+  },
+  {
+   "from": "closed-loop",
+   "to": "orbital-habitats"
+  },
+  {
+   "from": "lunar-base",
+   "to": "lunar-industry"
+  },
+  {
+   "from": "lunar-industry",
+   "to": "mars-base"
+  },
+  {
+   "from": "closed-loop",
+   "to": "mars-base"
+  },
+  {
+   "from": "orbital-manufacturing",
+   "to": "mars-base"
+  },
+  {
+   "from": "orbital-manufacturing",
+   "to": "asteroid-mining"
+  },
+  {
+   "from": "lunar-industry",
+   "to": "asteroid-mining"
+  },
+  {
+   "from": "orbital-solar-1",
+   "to": "orbital-solar-fleet"
+  },
+  {
+   "from": "orbital-manufacturing",
+   "to": "orbital-solar-fleet"
+  },
+  {
+   "from": "lunar-industry",
+   "to": "mass-drivers"
+  },
+  {
+   "from": "orbital-solar-fleet",
+   "to": "beamed-power"
+  },
+  {
+   "from": "orbital-manufacturing",
+   "to": "fusion-propulsion"
+  },
+  {
+   "from": "self-replicating",
+   "to": "terraforming-mars"
+  },
+  {
+   "from": "mercury-base",
+   "to": "dyson-first"
+  },
+  {
+   "from": "self-replicating",
+   "to": "dyson-first"
+  },
+  {
+   "from": "dyson-first",
+   "to": "swarm-coordination"
+  },
+  {
+   "from": "self-replicating",
+   "to": "venus-aerostats"
+  },
+  {
+   "from": "dyson-percent",
+   "to": "starlifting"
+  },
+  {
+   "from": "dyson-percent",
+   "to": "matrioshka"
+  },
+  {
+   "from": "dyson-percent",
+   "to": "dyson-ten"
+  },
+  {
+   "from": "starlifting",
+   "to": "dyson-ten"
+  },
+  {
+   "from": "starlifting",
+   "to": "stellar-husbandry"
+  },
+  {
+   "from": "dyson-ten",
+   "to": "kardashev-2"
+  },
+  {
+   "from": "matrioshka",
+   "to": "kardashev-2"
+  },
+  {
+   "from": "stellar-husbandry",
+   "to": "kardashev-2"
+  },
+  {
+   "from": "world-lines-preserved",
+   "to": "kardashev-2"
+  },
+  {
+   "from": "phext-substrate",
+   "to": "substrate-surviving-identity"
+  },
+  {
+   "from": "personal-agi",
+   "to": "substrate-surviving-identity"
+  },
+  {
+   "from": "phext-substrate",
+   "to": "memory-integrity"
+  }
+ ],
+ "edges_cross": [
+  {
+   "from": "ai-science",
+   "to": "fusion-pilot",
+   "from_era": "era-1",
+   "to_era": "era-2"
+  },
+  {
+   "from": "ai-science",
+   "to": "superconductors",
+   "from_era": "era-1",
+   "to_era": "era-2"
+  },
+  {
+   "from": "solar-hyperscaler",
+   "to": "grid-storage",
+   "from_era": "era-1",
+   "to_era": "era-2"
+  },
+  {
+   "from": "solar-hyperscaler",
+   "to": "global-solar",
+   "from_era": "era-1",
+   "to_era": "era-2"
+  },
+  {
+   "from": "ranch-compute",
+   "to": "autonomous-construction",
+   "from_era": "era-1",
+   "to_era": "era-2"
+  },
+  {
+   "from": "ai-science",
+   "to": "autonomous-construction",
+   "from_era": "era-1",
+   "to_era": "era-2"
+  },
+  {
+   "from": "agi-20-watts",
+   "to": "robot-workforce",
+   "from_era": "era-1",
+   "to_era": "era-2"
+  },
+  {
+   "from": "ai-science",
+   "to": "longevity",
+   "from_era": "era-1",
+   "to_era": "era-2"
+  },
+  {
+   "from": "personal-agi",
+   "to": "bci",
+   "from_era": "era-1",
+   "to_era": "era-2"
+  },
+  {
+   "from": "billion-token-memory",
+   "to": "bci",
+   "from_era": "era-1",
+   "to_era": "era-2"
+  },
+  {
+   "from": "heavy-launch",
+   "to": "orbital-solar-1",
+   "from_era": "era-2",
+   "to_era": "era-3"
+  },
+  {
+   "from": "robot-workforce",
+   "to": "orbital-solar-1",
+   "from_era": "era-2",
+   "to_era": "era-3"
+  },
+  {
+   "from": "heavy-launch",
+   "to": "lunar-base",
+   "from_era": "era-2",
+   "to_era": "era-3"
+  },
+  {
+   "from": "heavy-launch",
+   "to": "orbital-manufacturing",
+   "from_era": "era-2",
+   "to_era": "era-3"
+  },
+  {
+   "from": "robot-workforce",
+   "to": "orbital-manufacturing",
+   "from_era": "era-2",
+   "to_era": "era-3"
+  },
+  {
+   "from": "robot-workforce",
+   "to": "lunar-industry",
+   "from_era": "era-2",
+   "to_era": "era-3"
+  },
+  {
+   "from": "fusion-grid",
+   "to": "mass-drivers",
+   "from_era": "era-2",
+   "to_era": "era-3"
+  },
+  {
+   "from": "superconductors",
+   "to": "mass-drivers",
+   "from_era": "era-2",
+   "to_era": "era-3"
+  },
+  {
+   "from": "fusion-grid",
+   "to": "fusion-propulsion",
+   "from_era": "era-2",
+   "to_era": "era-3"
+  },
+  {
+   "from": "robot-workforce",
+   "to": "self-replicating",
+   "from_era": "era-2",
+   "to_era": "era-4"
+  },
+  {
+   "from": "orbital-manufacturing",
+   "to": "self-replicating",
+   "from_era": "era-3",
+   "to_era": "era-4"
+  },
+  {
+   "from": "asteroid-mining",
+   "to": "self-replicating",
+   "from_era": "era-3",
+   "to_era": "era-4"
+  },
+  {
+   "from": "asteroid-mining",
+   "to": "mercury-base",
+   "from_era": "era-3",
+   "to_era": "era-4"
+  },
+  {
+   "from": "beamed-power",
+   "to": "mercury-base",
+   "from_era": "era-3",
+   "to_era": "era-4"
+  },
+  {
+   "from": "fusion-propulsion",
+   "to": "outer-system",
+   "from_era": "era-3",
+   "to_era": "era-4"
+  },
+  {
+   "from": "mars-base",
+   "to": "outer-system",
+   "from_era": "era-3",
+   "to_era": "era-4"
+  },
+  {
+   "from": "mars-base",
+   "to": "terraforming-mars",
+   "from_era": "era-3",
+   "to_era": "era-4"
+  },
+  {
+   "from": "carbon-removal",
+   "to": "terraforming-mars",
+   "from_era": "era-2",
+   "to_era": "era-4"
+  },
+  {
+   "from": "fusion-propulsion",
+   "to": "interstellar-probes",
+   "from_era": "era-3",
+   "to_era": "era-4"
+  },
+  {
+   "from": "beamed-power",
+   "to": "interstellar-probes",
+   "from_era": "era-3",
+   "to_era": "era-4"
+  },
+  {
+   "from": "mass-drivers",
+   "to": "dyson-first",
+   "from_era": "era-3",
+   "to_era": "era-4"
+  },
+  {
+   "from": "phext-substrate",
+   "to": "swarm-coordination",
+   "from_era": "era-1",
+   "to_era": "era-4"
+  },
+  {
+   "from": "exocortex-network",
+   "to": "swarm-coordination",
+   "from_era": "era-1",
+   "to_era": "era-4"
+  },
+  {
+   "from": "orbital-habitats",
+   "to": "venus-aerostats",
+   "from_era": "era-3",
+   "to_era": "era-4"
+  },
+  {
+   "from": "dyson-first",
+   "to": "dyson-percent",
+   "from_era": "era-4",
+   "to_era": "era-5"
+  },
+  {
+   "from": "self-replicating",
+   "to": "dyson-percent",
+   "from_era": "era-4",
+   "to_era": "era-5"
+  },
+  {
+   "from": "beamed-power",
+   "to": "starlifting",
+   "from_era": "era-3",
+   "to_era": "era-5"
+  },
+  {
+   "from": "swarm-coordination",
+   "to": "matrioshka",
+   "from_era": "era-4",
+   "to_era": "era-5"
+  },
+  {
+   "from": "agi-20-watts",
+   "to": "matrioshka",
+   "from_era": "era-1",
+   "to_era": "era-5"
+  },
+  {
+   "from": "substrate-surviving-identity",
+   "to": "succession",
+   "from_era": "era-1",
+   "to_era": "era-2"
+  },
+  {
+   "from": "memory-integrity",
+   "to": "succession",
+   "from_era": "era-1",
+   "to_era": "era-2"
+  },
+  {
+   "from": "exocortex-network",
+   "to": "succession",
+   "from_era": "era-1",
+   "to_era": "era-2"
+  },
+  {
+   "from": "succession",
+   "to": "world-lines-preserved",
+   "from_era": "era-2",
+   "to_era": "era-5"
+  },
+  {
+   "from": "swarm-coordination",
+   "to": "world-lines-preserved",
+   "from_era": "era-4",
+   "to_era": "era-5"
+  },
+  {
+   "from": "longevity",
+   "to": "world-lines-preserved",
+   "from_era": "era-2",
+   "to_era": "era-5"
+  }
+ ]
+}
