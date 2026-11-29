@@ -21,6 +21,21 @@ graph itself untouched) and writes page-civ/index.html:
   from the frozen page build; claims mechanics unchanged (fetch
   /tech-tree/api/claims, POST /tech-tree/api/claim, claim data rendered
   with textContent only).
+
+Synthesis pass (2026-11-29, Will: "synthesize and enhance - best of
+both worlds"): the tile tree and the 1D scroll are cross-linked into
+one instrument — tiles and drawer entries jump to the node's scroll
+entry (highlighted), scroll entries carry a "Show on tree" jump back,
+sub-steps render indented in the scroll under their reading position
+with their anchor named, anchors list their steps-beneath as scroll
+links, and one search box filters/highlights both views at once.
+This pass also fixes a defect found in the EE 1450 ship: build_civ.py
+never substituted __PAGE_JS__ into the template, so the shipped page's
+script block ended at the literal placeholder — no era tabs, arrows,
+drawer, claims, or jump ever ran on the live page (verified in the
+shipped bytes: 0 addEventListener, 0 fetch). The substitution is now
+made, restoring the designed interactivity; the static rendering is
+unchanged, so nothing a no-JS reader saw is lost.
 """
 import hashlib
 import html
@@ -107,6 +122,8 @@ def main():
   <div class="tilehead"><h3>{esc(n['name'])}</h3><span class="window">{window_s(n)}</span></div>
   <p class="unlocks">{esc(n['unlocks'])}</p>
   <p class="chips">{chips_for(n)}</p>{subnote}{cross_chips(n['id'])}
+  <button type="button" class="scrollbtn" data-scrolljump="{n['id']}"
+    title="Jump to this step's entry in the 1D scroll below">Read in the scroll ↓</button>
   <span class="claimdot" data-claimdot="{n['id']}" hidden>● claimed</span>
 </article>"""
 
@@ -158,15 +175,40 @@ Kardashev K = (log₁₀ P − 6) / 10.</p>
     entries = []
     for nid in tree["reading_order"]:
         n = by_id[nid]
+        anchor = n.get("part_of") or nid
+        cls = "oneline sub" if n.get("part_of") else "oneline"
+        partof = ""
+        if n.get("part_of"):
+            a = by_id[n["part_of"]]
+            partof = (f' <span class="partof">↳ beneath '
+                      f'<a href="#line-{a["id"]}" data-linejump="{a["id"]}">'
+                      f'{esc(a["name"])}</a></span>')
+        beneath = ""
+        subs = [s for s in nodes if s.get("part_of") == nid]
+        if subs:
+            links = " · ".join(
+                f'<a href="#line-{s["id"]}" data-linejump="{s["id"]}">'
+                f'{esc(s["name"])}</a>' for s in subs)
+            beneath = (f'<div class="beneath">{len(subs)} steps beneath: '
+                       f'{links}</div>')
         entries.append(
-            f'<p class="oneline"><a href="#node-{nid}" data-jump="{nid}">'
-            f'<span class="coordsm">{n["coord"]}</span> {esc(n["name"])}</a><br>'
-            f'<span class="onecrit">Done when: {esc(n["criterion"])}</span></p>')
+            f'<div class="{cls}" id="line-{nid}" data-line="{nid}">'
+            f'<span class="coordsm">{n["coord"]}</span> '
+            f'<a href="#node-{anchor}" data-jump="{nid}">{esc(n["name"])}</a>'
+            f'<button type="button" class="treebtn" data-showtree="{nid}" '
+            f'title="Turn the tree to this step\'s tile">Show on tree ▸</button>'
+            f'{partof}<br>'
+            f'<span class="onecrit">Done when: {esc(n["criterion"])}</span>'
+            f'{beneath}</div>')
     oned_html = f"""<section class="oned">
 <div class="sechead"><div class="eyebrow">THE 1D PROJECTION</div>
 <h2>The backstory as one scroll</h2></div>
 <p class="note">The whole tree flattened to a single reading — every one of the 232 steps
-with its coordinate and its falsifiable criterion.</p>
+with its coordinate and its falsifiable criterion, in the tree's reading order.
+Steps that decompose an anchor are indented and tagged with the anchor they belong
+to. “Show on tree” turns the tree above to the step's tile; every tile and detail
+panel links back down to its entry here. The search box at the top filters both
+views at once.</p>
 {''.join(entries)}</section>"""
 
     data = {n["id"]: {
@@ -189,6 +231,7 @@ with its coordinate and its falsifiable criterion.</p>
     page = page.replace("__ONED__", oned_html)
     page = page.replace("__DATA_JSON__", json.dumps(data))
     page = page.replace("__EDGES_JSON__", json.dumps(layout["edges_in"]))
+    page = page.replace("__PAGE_JS__", PAGE_JS)
     page = page.replace("__EE__", str(ee))
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(page)
@@ -291,7 +334,20 @@ svg.arrows marker path { fill:var(--dim); stroke:none; }
 .epgrid { display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:14px; }
 .epcard { border:1px solid var(--line); background:var(--panel); border-radius:10px; padding:14px 18px; }
 .oneline { margin:.55em 0; }
+.oneline.sub { margin-left:2.2em; border-left:2px solid var(--line); padding-left:12px; }
+.oneline.flashline { background:var(--ctabg); outline:2px solid var(--accent);
+  border-radius:8px; padding:4px 8px; }
+.oneline.hit { background:var(--ctabg); border-radius:8px; padding:4px 8px; }
 .onecrit { color:var(--dim); font-size:.92em; }
+.partof { color:var(--dim); font-size:.88em; }
+.beneath { color:var(--dim); font-size:.9em; margin-top:.25em; }
+.treebtn, .scrollbtn { background:var(--input); color:var(--fg); border:1px solid var(--line);
+  border-radius:999px; padding:2px 10px; cursor:pointer; font:inherit; font-size:.82em; }
+.treebtn { margin-left:8px; }
+.scrollbtn { margin-top:.35em; }
+.treebtn:hover, .scrollbtn:hover { border-color:var(--accent); }
+.tile.dimmed { opacity:.16; }
+.tile.hit { outline:3px solid var(--accent); outline-offset:2px; }
 .jumprow { display:flex; gap:10px; flex-wrap:wrap; align-items:end; margin:.6em 0; }
 .jumprow label { display:grid; gap:.2em; font-size:.9em; color:var(--dim); }
 .jumprow input { background:var(--input); color:var(--fg); border:1px solid var(--line);
@@ -312,7 +368,10 @@ footer { margin-top:56px; color:var(--dim); border-top:1px solid var(--line); pa
   tiles flowing left → right by dependency depth, prerequisite arrows drawn tile → tile.
   Prerequisites that cross an era boundary ride the tile edge as markers — follow one and
   the tree turns the page for you. Select any tile for its full record: criterion,
-  coordinate, what it unlocks, and the steps beneath it.</p>
+  coordinate, what it unlocks, and the steps beneath it. The same tree is printed in full
+  below as one scroll — every step with its criterion — and the two views are one
+  instrument: tiles and detail panels jump down to their scroll entries, scroll entries
+  jump back up to their tiles, and the search box filters both views at once.</p>
   <p class="sub"><a href="/">← Singularity Watch</a> · <a href="/kardashev.html">Climb the Kardashev Ladder</a></p>
   <div class="cta"><strong>Claimed:</strong> <span id="claimed-count">…</span> of 232 steps
   claimed complete. <span class="note">Anyone may mark a step complete by submitting a
@@ -324,6 +383,12 @@ footer { margin-top:56px; color:var(--dim); border-top:1px solid var(--line); pa
       <input id="jump-input" size="26" placeholder="1.1.1/14.1.2/1.3.17" autocomplete="off"></label>
     <button type="button" id="jump-btn">Jump</button>
     <span class="note" id="jump-msg" role="status"></span>
+  </div>
+  <div class="jumprow">
+    <label>Search both views — tiles and scroll
+      <input id="search-input" size="26" placeholder="name, coordinate, or word" autocomplete="off"></label>
+    <button type="button" id="search-clear">Clear</button>
+    <span class="note" id="search-msg" role="status"></span>
   </div>
 </header>
 
@@ -341,7 +406,9 @@ __ONED__
 
 <footer>The Kardashev 2.0 Tech Tree — Singularity Watch. Tiles are the tree's 50 anchor
 steps; each anchor's decomposition (182 further steps, 232 in all) opens in its detail
-panel. Completion claims are submitted by visitors with evidence links and are stored as
+panel and is printed, indented under its reading position, in the one-scroll projection
+below the tree. The two views are cross-linked: every tile reaches its scroll entry,
+every scroll entry reaches its tile, and one search covers both. Completion claims are submitted by visitors with evidence links and are stored as
 claims, not verdicts. The tree's data, validator, layout data, and worked logic live in the
 singularity-watch repository (tech-tree/).
 <span class="stamp">Civ III layout · EE __EE__</span> · <a href="/">Back to Singularity Watch</a>.</footer>
@@ -575,10 +642,26 @@ function nodeBlock(id, headingTag) {
     });
     wrap.appendChild(req);
   }
+  var sb = el('button', 'claimbtn ghost', 'Read in the scroll ↓');
+  sb.type = 'button';
+  sb.addEventListener('click', function () { scrollToLine(id); });
+  wrap.appendChild(sb);
   wrap.appendChild(claimsBox(id));
   wrap.appendChild(claimToggle(id));
   wrap.appendChild(claimForm(id));
   return wrap;
+}
+// ---------- the other view: jump to a step's entry in the 1D scroll
+function scrollToLine(id) {
+  var entry = document.getElementById('line-' + id);
+  if (!entry) return;
+  if (entry.style.display === 'none') clearSearch();
+  entry.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  entry.classList.remove('flashline');
+  void entry.offsetWidth;
+  entry.classList.add('flashline');
+  setTimeout(function () { entry.classList.remove('flashline'); }, 2600);
+  try { history.replaceState(null, '', '#line-' + id); } catch (e) {}
 }
 function selectNode(id, scroll) {
   selected = id;
@@ -625,6 +708,11 @@ $all('.tile').forEach(function (t) {
   t.addEventListener('keydown', function (ev) {
     if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); selectNode(id, false); }
   });
+  var sb = t.querySelector('[data-scrolljump]');
+  if (sb) sb.addEventListener('click', function (ev) {
+    ev.stopPropagation();
+    scrollToLine(id);
+  });
 });
 $all('[data-xjump]').forEach(function (b) {
   b.addEventListener('click', function (ev) {
@@ -638,6 +726,52 @@ $all('[data-jump]').forEach(function (a) {
     selectNode(a.getAttribute('data-jump'), true);
   });
 });
+$all('[data-showtree]').forEach(function (b) {
+  b.addEventListener('click', function () {
+    selectNode(b.getAttribute('data-showtree'), true);
+  });
+});
+$all('[data-linejump]').forEach(function (a) {
+  a.addEventListener('click', function (ev) {
+    ev.preventDefault();
+    scrollToLine(a.getAttribute('data-linejump'));
+  });
+});
+
+// ---------- one search across both views (tiles highlight, scroll filters)
+var HAY = {};
+for (var hk in DATA) {
+  var hn = DATA[hk];
+  HAY[hk] = (hn.name + ' ' + hn.coord + ' ' + hk + ' ' +
+    (hn.unlocks || '') + ' ' + hn.criterion).toLowerCase();
+}
+function applySearch() {
+  var input = document.getElementById('search-input');
+  var q = input.value.trim().toLowerCase();
+  var msg = document.getElementById('search-msg');
+  if (q && currentEra !== 'all') activateEra('all');
+  var lineCount = 0;
+  $all('.tile').forEach(function (t) {
+    var m = !q || HAY[t.getAttribute('data-node')].indexOf(q) !== -1;
+    t.classList.toggle('dimmed', !!q && !m);
+    t.classList.toggle('hit', !!q && m);
+  });
+  $all('.oneline').forEach(function (e) {
+    var m = !q || HAY[e.getAttribute('data-line')].indexOf(q) !== -1;
+    e.style.display = m ? '' : 'none';
+    e.classList.toggle('hit', !!q && m);
+    if (m && q) lineCount++;
+  });
+  msg.textContent = q
+    ? lineCount + ' of 232 steps match — highlighted in the tree, filtered in the scroll.'
+    : '';
+}
+function clearSearch() {
+  document.getElementById('search-input').value = '';
+  applySearch();
+}
+document.getElementById('search-input').addEventListener('input', applySearch);
+document.getElementById('search-clear').addEventListener('click', clearSearch);
 
 // ---------- claims (dynamic; rendered with textContent only)
 function renderClaims(claims) {
@@ -696,6 +830,10 @@ activateEra('era-1');
 if (location.hash && location.hash.indexOf('#node-') === 0) {
   var hid = location.hash.slice(6);
   if (DATA[hid]) selectNode(DATA[hid].part_of || hid, true);
+}
+if (location.hash && location.hash.indexOf('#line-') === 0) {
+  var lid = location.hash.slice(6);
+  if (DATA[lid]) scrollToLine(lid);
 }
 """
 

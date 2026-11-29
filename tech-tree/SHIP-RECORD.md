@@ -91,3 +91,67 @@ decision for Will / the workshop.
   and shows claims as stored-but-not-rendered, exactly as the v1 page
   behaved. The on-box service (127.0.0.1:8919) is active and was
   restarted at deploy to load the 232 node ids.
+
+## Synthesis ship — best of both worlds (EE 1531, 2026-11-29)
+
+Authorizing statements (Will Prime, verbatim): "the 2D Civ3 style
+projection is sufficient - we can always use a scroll space explorer
+later" (10:28 CST, closing the 9D-native interface requirement) and
+"synthesize and enhance - best of both worlds" (10:30 CST).
+
+A regression scare preceded this ship: a text-extraction view of the
+live page showed only the 1D projection, and a diagnosis was run.
+Verdict: NO regression — the live bytes were byte-identical to this
+record's shipped page (sha256 edd242dd…, mtime = the deploy instant,
+awsbox checkout HEAD at 7dcec49, reflog clean). The extraction
+instrument drops the tile grids and footer; that artifact caused the
+alarm. Verification of this ship is therefore by raw-byte fetch,
+never by text extraction.
+
+Defect found in the EE 1450 ship while building this pass (named, not
+smoothed): build_civ.py never substituted the __PAGE_JS__ placeholder
+into the template, so the shipped page's script block ended at the
+literal placeholder. Evidence in the shipped bytes: 0 occurrences of
+addEventListener, 0 of fetch(, placeholder present at line 787 after
+the DATA/EDGES_IN assignments. Consequence: on the live page the era
+tabs never switched, no arrows were drawn, the drawer never opened,
+claims never loaded, and the jump box was dead — the page rendered
+fully static (all five era panels stacked, full 1D scroll, working
+anchor links from scroll entries to tiles). The EE 1450 verification
+checked the arrows at HTML/JS-source level and named the browser leg
+as unexercised; this is the defect that leg would have caught. This
+pass restores the substitution, so the designed interactivity runs
+for the first time; the static rendering is byte-preserved (panels,
+endpoint, and spine regions verified identical to the shipped page
+after removing the one intended tile insertion), so no no-JS reader
+loses anything.
+
+What the synthesis adds (presentation only — tree.json untouched,
+sha256 d6553d63…; layout.json untouched):
+- Cross-links both ways: each tile carries "Read in the scroll ↓";
+  the detail drawer (anchor and every sub row) carries the same jump;
+  the target scroll entry is scrolled to and flash-highlighted. Each
+  scroll entry carries "Show on tree ▸", which turns the era page and
+  selects the tile (subs land on their anchor's tile and open its
+  decomposition at that sub).
+- Scroll structure: entries keep the tree's exact reading order
+  (verified) — subs are NOT regrouped, because reading order is frozen
+  data semantics; nesting is expressed by indentation, a "↳ beneath
+  <anchor>" tag linking to the anchor's entry, and each anchor entry
+  listing its steps-beneath as links to their entries (47 anchors
+  carry 182 subs this way).
+- One search box filters/highlights both views: tiles dim/highlight
+  in place (layout and arrows undisturbed), scroll entries filter;
+  searching switches the tree to All eras so matches are visible.
+- Deep links: #node-<id> (as before) and #line-<id> (new).
+- Footer stamp updated to the build EE; the "Civ III layout · EE"
+  stamp format is unchanged.
+
+Local verification (pre-deploy): tiles 50, era panels 5, scroll
+entries 232 in exact reading order, every node's criterion present
+exactly once, sub entries 182, DATA JSON byte-identical to the
+shipped page's, no duplicate ids, page JS passes node --check.
+New page: index.html sha256
+0d1b09b29ef638d1770628c994336019d42f9a85fa80f5d8d84e41a06f768395
+(494,180 chars). Tree hash unchanged; deploy runs the EE 1450
+mechanics (deploy-civ.sh, tree sha + new page sha).
