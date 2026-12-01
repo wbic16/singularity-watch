@@ -1,17 +1,20 @@
 #!/usr/bin/env python3
 """Build the Kardashev 2.0 Tech Tree page (Civ III lineage, now one plane).
 
-Reads tree.json (the 2 kW successor of the frozen tree, sha256
-d6553d63…, asserted; graph identical to the freeze) and layout.json
+Reads tree.json (the prehistory successor of the 2 kW tree, sha256
+1e050edb…, asserted; the 2 kW tree d6553d63… is its parent — the
+extension adds the trunk, the 1977 branch point, and the branch,
+and three additive prereq joins, and leaves every pre-existing
+node's coordinate byte-stable) and layout.json
 (from layout_plane.py — single-plane tile placement as data alongside
 the graph, the graph itself untouched) and writes page-civ/index.html:
 
-- ONE plane holding all five eras: the 50 anchors as TILES in bands
+- ONE plane holding all ten eras: the 82 anchors as TILES in bands
   of equivalent complexity (columns = dependency depth over the full
   anchor graph), tracking left -> right from the foundations to the
   endpoint, row-ordered by barycenter against their prerequisite
   neighbours so related technologies sit adjacent;
-- every prerequisite arrow drawn tile->tile on the plane (93 edges,
+- every prerequisite arrow drawn tile->tile on the plane (134 edges,
   in-era and cross-era alike; SVG in world coordinates);
 - one zoom/pan viewport over the plane; era buttons fly the camera
   to an era's stretch of it;
@@ -111,16 +114,33 @@ FROZEN_SHA = "b8406ab2280b521d4d30aaeb83ad0390edd6f2ae83450f2512983ae83ca2cba5"
 # 4 kW -> 2 kW by Will Prime's directed decision (2026-11-29 01:04 CST,
 # "Pick 2 kilowatts as the 2027 baseline."), applied by apply_seed.py.
 # Predecessor: FROZEN_SHA. See SHIP-RECORD.md.
-TREE_SHA = "d6553d63eaa72303b912400a442c781cbab416b7b6e9275bba69682af60f19c2"
-ROMAN = {"era-1": "I", "era-2": "II", "era-3": "III", "era-4": "IV", "era-5": "V"}
+# Prehistory successor (task 30.10.8/12.10.16/10.11.15, EE 1951):
+# extend_tree.py derives this tree from the 2 kW successor — trunk,
+# 1977 branch point, branch, three additive joins; every pre-existing
+# coordinate asserted byte-stable in the derivation.
+TREE_SHA = "1e050edb7e9cb631e4f37e50a9302df38f15da09bd6c1474b474342a88849a75"
+ROMAN = {"era-1": "I", "era-2": "II", "era-3": "III", "era-4": "IV",
+         "era-5": "V", "era-h1": "−III", "era-h2": "−II",
+         "era-h3": "−I", "era-0": "0", "era-b": "β"}
 
 
 def ee_now():
     return (int(time.time()) - 1795327200) // 420 + 1
 
 
+def fmt_year(y):
+    return f"{-y:,} BCE" if y < 0 else f"{y}"
+
+
 def window_s(n):
-    return f"{n['start']}" if n["start"] == n["end"] else f"{n['start']}–{n['end']}"
+    s, e = n["start"], n["end"]
+    if s == e:
+        return fmt_year(s)
+    if s < 0 and e < 0:
+        return f"{-s:,}–{-e:,} BCE"
+    if s < 0:
+        return f"{fmt_year(s)}–{e}"
+    return f"{s}–{e}"
 
 
 def main():
@@ -132,7 +152,8 @@ def main():
     # (the successor's graph; only power_model differs from the freeze).
     assert layout["model"] == "single-plane", "layout.json is not the single-plane layout"
     assert layout["source_tree_sha256"] == TREE_SHA
-    assert len(layout["edges"]) == 93, "expected all 93 anchor edges drawn"
+    assert len(layout["edges"]) == len(layout["edges_in"]) + \
+        len(layout["edges_cross"]), "layout edge partition broken"
     nodes = tree["nodes"]
     by_id = {n["id"]: n for n in nodes}
     dependents = {n["id"]: [] for n in nodes}
@@ -213,7 +234,10 @@ def main():
         axis.append(f'<div class="bandlabel" style="left:{b["x"]}px;'
                     f'width:{b["w"]}px;top:{PAD + AXIS_H - 18}px">'
                     f'depth {b["depth"]}</div>')
-    for i, era in enumerate(tree["eras"]):
+    # Era display order is chronological (by band start), not the
+    # eras-list order — the list appends new eras so existing Library
+    # indices never move (LOGIC.md SS14); the page reads time forward.
+    for i, era in enumerate(sorted(tree["eras"], key=lambda e: e["start"])):
         e = layout["eras"][era["id"]]
         top = PAD + 2 + (i % 2) * 24
         axis.append(f'<div class="erabar" style="left:{e["x0"]}px;top:{top}px;'
@@ -253,7 +277,8 @@ Fit frames the whole plan at once.</p>
     tabs = '<button type="button" class="eratab on" data-plan-fit>Whole plan — fit</button>'
     tabs += "".join(
         f'<button type="button" class="eratab" data-era-jump="{e["id"]}">'
-        f'Era {ROMAN[e["id"]]} · {esc(e["window"])}</button>' for e in tree["eras"])
+        f'Era {ROMAN[e["id"]]} · {esc(e["window"])}</button>'
+        for e in sorted(tree["eras"], key=lambda e: e["start"]))
 
     # ---- endpoint + spine + 1D sections (carried from the frozen build)
     ep = tree["endpoint"]
@@ -278,6 +303,9 @@ Kardashev K = (log₁₀ P − 6) / 10.</p>
 <p><strong>Civilization curve.</strong> {esc(civ['basis'])}</p>
 <p><strong>Swarm schedule.</strong> {esc(pm['swarm']['basis'])}</p>
 <p class="note">Solar luminosity: 3.828×10²⁶ W; 1% = 3.828×10²⁴ W; 10% = 3.828×10²⁵ W.</p>
+<p><strong>Compute law (the branch).</strong> {esc(tree['compute_model']['law'])}
+Anchors: {' · '.join(f"{a['year']}: {a['cores']} cores ({esc(a['class'])})" for a in tree['compute_model']['anchors'])}.
+{esc(tree['compute_model']['basis'])}</p>
 </section>"""
     entries = []
     for nid in tree["reading_order"]:
@@ -310,7 +338,7 @@ Kardashev K = (log₁₀ P − 6) / 10.</p>
     oned_html = f"""<section class="oned">
 <div class="sechead"><div class="eyebrow">THE 1D PROJECTION</div>
 <h2>The backstory as one scroll</h2></div>
-<p class="note">The whole tree flattened to a single reading — every one of the 232 steps
+<p class="note">The whole tree flattened to a single reading — every one of the {len(nodes)} steps
 with its coordinate and its falsifiable criterion, in the tree's reading order.
 Steps that decompose an anchor are indented and tagged with the anchor they belong
 to. “Show on tree” turns the tree above to the step's tile; every tile and detail
@@ -350,12 +378,19 @@ views at once.</p>
     page = page.replace("__TILEH__", str(TILE_H))
     page = page.replace("__PAGE_JS__", PAGE_JS)
     page = page.replace("__EE__", str(ee))
+    page = page.replace("__NNODES__", str(len(nodes)))
+    page = page.replace("__NANCHORS__",
+                        str(sum(1 for n in nodes if not n.get("part_of"))))
+    page = page.replace("__NSUBS__",
+                        str(sum(1 for n in nodes if n.get("part_of"))))
+    page = page.replace("__NERAS__", str(len(tree["eras"])))
     # Placeholder check (the EE 1450 lesson): no template token may
     # survive into the shipped bytes, and the script must be real.
     for token in ("__THEMES__", "__SUBTITLE__", "__TABS__", "__PANELS__",
                   "__ENDPOINT__", "__SPINE__", "__ONED__", "__DATA_JSON__",
                   "__EDGES_JSON__", "__LAYOUT_JSON__", "__WORLD_JSON__",
-                  "__METRICS_JSON__", "__TILEH__", "__PAGE_JS__", "__EE__"):
+                  "__METRICS_JSON__", "__TILEH__", "__PAGE_JS__", "__EE__",
+                  "__NNODES__", "__NANCHORS__", "__NSUBS__", "__NERAS__"):
         assert token not in page, f"unsubstituted placeholder {token}"
     assert page.count("addEventListener") >= 10, "page script looks truncated"
     # Acceptance-fixture disciplines, asserted in the shipped bytes:
@@ -391,9 +426,10 @@ views at once.</p>
     # Counted on the button markup itself: the page script also
     # names the attribute (markEra's selector), so a bare
     # 'data-era-jump=' count would over-count.
-    assert page.count('class="eratab" data-era-jump=') == 5, \
-        "era jump button count != 5"
-    assert page.count('class="tile"') == 50, "tile count != 50"
+    assert page.count('class="eratab" data-era-jump=') == len(tree["eras"]), \
+        "era jump button count != era count"
+    assert page.count('class="tile"') == \
+        sum(1 for n in nodes if not n.get("part_of")), "tile count != anchors"
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(page)
     print(f"wrote {OUT} ({len(page)} bytes, {len(nodes)} nodes, "
@@ -406,7 +442,7 @@ TEMPLATE = r"""<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Kardashev 2.0 Tech Tree — Singularity Watch</title>
-<meta name="description" content="The backstory of The Exocortex of 2130 as a tech tree on one plane: 232 steps in five eras flowing left to right in bands of equivalent complexity, every prerequisite arrow drawn, and community completion claims submitted with evidence.">
+<meta name="description" content="The backstory of The Exocortex of 2130 as a tech tree on one plane: __NNODES__ steps in __NERAS__ eras flowing left to right in bands of equivalent complexity, every prerequisite arrow drawn, and community completion claims submitted with evidence.">
 <script>
 try { var t = localStorage.getItem('sw-theme');
   if (!t) t = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
@@ -561,7 +597,7 @@ footer { margin-top:56px; color:var(--dim); border-top:1px solid var(--line); pa
   and detail panels jump down to their scroll entries, scroll entries jump back up to
   their tiles, and the search box filters both views at once.</p>
   <p class="sub"><a href="/">← Singularity Watch</a> · <a href="/kardashev.html">Climb the Kardashev Ladder</a></p>
-  <div class="cta"><strong>Claimed:</strong> <span id="claimed-count">…</span> of 232 steps
+  <div class="cta"><strong>Claimed:</strong> <span id="claimed-count">…</span> of __NNODES__ steps
   claimed complete. <span class="note">Anyone may mark a step complete by submitting a
   claim with an evidence link — a URL to a verifiable result. Claims are shown as
   submitted, with their evidence; they are community claims, not editorially verified fact.</span>
@@ -592,9 +628,9 @@ __SPINE__
 
 __ONED__
 
-<footer>The Kardashev 2.0 Tech Tree — Singularity Watch. Tiles are the tree's 50 anchor
+<footer>The Kardashev 2.0 Tech Tree — Singularity Watch. Tiles are the tree's __NANCHORS__ anchor
 steps, laid out on one plane in bands of equivalent complexity (dependency depth);
-each anchor's decomposition (182 further steps, 232 in all) opens in its detail
+each anchor's decomposition (__NSUBS__ further steps, __NNODES__ in all) opens in its detail
 panel and is printed, indented under its reading position, in the one-scroll projection
 below the tree. The two views are cross-linked: every tile reaches its scroll entry,
 every scroll entry reaches its tile, and one search covers both. Completion claims are submitted by visitors with evidence links and are stored as
@@ -627,7 +663,14 @@ document.getElementById('theme-toggle').addEventListener('click', function () {
 function $(sel, root) { return (root || document).querySelector(sel); }
 function $all(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
 var ROMAN = { 'era-1': 'I', 'era-2': 'II', 'era-3': 'III', 'era-4': 'IV', 'era-5': 'V' };
-function win(n) { return n.start === n.end ? String(n.start) : n.start + '–' + n.end; }
+function fmtY(y) { return y < 0 ? (-y).toLocaleString('en-US') + ' BCE' : String(y); }
+function win(n) {
+  if (n.start === n.end) return fmtY(n.start);
+  if (n.start < 0 && n.end < 0)
+    return (-n.start).toLocaleString('en-US') + '–' + (-n.end).toLocaleString('en-US') + ' BCE';
+  if (n.start < 0) return fmtY(n.start) + '–' + n.end;
+  return n.start + '–' + n.end;
+}
 
 // ---------- era jumps: one plane, so the era buttons fly the camera
 // to that era's stretch of the plane. A jump FRAMES its era: the

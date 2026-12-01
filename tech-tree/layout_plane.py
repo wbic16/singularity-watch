@@ -12,7 +12,11 @@ model:
   anchor graph (longest path from a root, sub prereqs mapped to their
   parent anchor) — one shared depth scale for the whole tree, so the
   plan tracks left -> right from the foundations (depth 0) to the
-  Kardashev endpoint (depth 13).
+  Kardashev endpoint. (Depths 0..13 over the original 232-node tree;
+  the prehistory extension — task 30.10.8/12.10.16/10.11.15 — roots
+  the plane at controlled fire and the same computation now runs
+  0..38: the trunk and branch extend the plane left, unchanged in
+  kind.)
 - Bands of equivalent complexity are the depth columns: every tile in
   a column sits at the same dependency depth — the same complexity
   stratum — whatever era it belongs to. Eras flow across the bands
@@ -25,7 +29,9 @@ model:
   minimised.
 
 Layout is data ABOUT the graph, never a mutation of it: tree.json is
-read-only here (its sha256 is asserted to be the 2 kW successor).
+read-only here (its sha256 is asserted: the prehistory successor of
+the 2 kW tree, TREE_SHA below; the 2 kW successor d6553d63… is its
+parent — extend_tree.py derives one from the other).
 Output: layout.json, validated before it is written (every anchor
 placed exactly once, no shared cell, all 93 anchor edges present and
 strictly left->right by depth).
@@ -36,7 +42,7 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-TREE_SHA = "d6553d63eaa72303b912400a442c781cbab416b7b6e9275bba69682af60f19c2"
+TREE_SHA = "1e050edb7e9cb631e4f37e50a9302df38f15da09bd6c1474b474342a88849a75"
 FROZEN_SHA = "b8406ab2280b521d4d30aaeb83ad0390edd6f2ae83450f2512983ae83ca2cba5"
 
 # Cell metrics — the builder asserts every tile's estimated content
@@ -138,8 +144,10 @@ def compute(tree):
             "cy": sum(tiles[a["id"]]["y"] + TILE_H / 2 for a in mem) / len(mem),
         }
 
-    # ---- validation
-    assert len(tiles) == len(anchors) == 50, (len(tiles), len(anchors))
+    # ---- validation (counts are the tree's own, never hard-coded:
+    # the prehistory extension grows anchors 50 -> 82 and edges with
+    # them; the invariants are the equalities, not the numbers)
+    assert len(tiles) == len(anchors), (len(tiles), len(anchors))
     cells = {}
     for nid, t in tiles.items():
         key = (t["col"], t["row"])
@@ -147,7 +155,7 @@ def compute(tree):
         cells[key] = nid
         assert 0 <= t["x"] and t["x"] + TILE_W <= world["w"], nid
         assert 0 <= t["y"] and t["y"] + TILE_H <= world["h"], nid
-    assert len(edges) == len(edges_in) + len(edges_cross) == 93, \
+    assert len(edges) == len(edges_in) + len(edges_cross), \
         (len(edges), len(edges_in), len(edges_cross))
     for e in edges:
         assert depth[e["from"]] < depth[e["to"]], e  # strictly left->right

@@ -171,11 +171,11 @@ a node sits in the backstory before you read a word:
 
 | Axis | Meaning | Derivation |
 |---|---|---|
-| Library | era | era index 1–5 |
+| Library | era | era index = position in the tree's eras list (1–5 for the original eras; later eras append — §14 — so an existing node's Library never moves) |
 | Shelf | necessity | 1 spine, 2 branch |
 | Series | domain | substrate 1, intelligence 2, energy 3, industry 4, spaceflight 5, life 6, coordination 7 |
 | Collection | backchain depth | longest path (edges) from the node to `kardashev-2` following dependents, +1; the endpoint is 1. Canopy nodes (no chain to the endpoint) take 51 + their own sink-chain length — the reserved band *says* "not on the necessary path" |
-| Volume | window start | start year − 2026 |
+| Volume | window start | start year − 2026 (signed: pre-2027 nodes carry negative Volumes — the axis is an offset from the 2026 origin, §14) |
 | Book | anchor ordinal | anchors numbered within their era by (start, id); subs inherit their anchor's Book |
 | Chapter | position within anchor | 1 for the anchor; subs 2.. in (start, end, id) order |
 | Section | window duration | end − start + 1 years |
@@ -298,7 +298,10 @@ rule set. A build that fails any rule does not ship.
 - **R1** Schema: every required field present on every node; ids unique;
   `progress` key reserved on all nodes.
 - **R2** Graph: every prerequisite exists; the graph is acyclic.
-- **R3** Windows: every window inside 2027–2130; start ≤ end.
+- **R3** Windows: every window inside −1000000–2130; start ≤ end.
+  (Floor revised from 2027 by the prehistory extension, §14: the old
+  floor was the tree's scope, not a law of the model; the 2130
+  ceiling still binds.)
 - **R4** Start rule: a node's start ≥ every prerequisite's start.
 - **R5** End rule: a node's end ≥ every prerequisite's end (no window
   inversions — nothing finishes before what it needs).
@@ -319,6 +322,13 @@ rule set. A build that fails any rule does not ship.
   starts at the endpoint.
 - **R13** Endpoint: the specification object carries all six components
   (§1).
+- **R14** Compute law (the branch, §14): the tree's `compute_model`
+  states one geometric law for socket core counts on the
+  counterfactual branch; every node carrying a `cores` field, and
+  every anchor in the model, must sit within 10% of the law at its
+  year. The anchors are Will's spec numbers; the law is the single
+  exponential that fits them — this rule keeps the branch's
+  arithmetic checkable instead of decorative.
 
 ## 12. Adoption record — workshop Sections A–C (N9, canonical)
 
@@ -403,6 +413,57 @@ stands as recorded here.
   report unreachable, §9). Q2 — RESOLVED by Will Prime, 2026-11-29:
   the seed is 2 kW (§5). The three R10 claim conflicts the 2 kW seed
   creates (§5) are the remaining Will/workshop data decision.
+
+## 14. Amendment — the prehistory trunk and the 1977 branch
+(task 30.10.8/12.10.16/10.11.15, Will's direction 2026-12-01, EE 1951)
+
+The tree now runs from controlled fire to the endpoint: 264 nodes,
+10 eras. What changed, and the reasoning of record:
+
+- **The trunk (18 nodes, Eras −III…0).** Human history to 1977
+  modelled as the dependency chain 1977 computing actually stands
+  on — fire, language, symbolic representation, agriculture, cities,
+  writing, positional number and zero, paper, printing, the
+  scientific method, industrialization, electricity, telegraphy, the
+  vacuum tube, the transistor, the integrated circuit, semiconductor
+  memory, the microprocessor. Nothing decorative: every node is a
+  prerequisite of the next link in the chain that ends at the
+  computer. Historical criteria are checkable historical conditions
+  (what the archaeological or documentary record must show), in the
+  same falsifiable form as the forward nodes. Grounding is
+  `demonstrated-elsewhere` — it happened; not by us.
+- **The branch point (1 node).** `ssd-breakthrough-1977`: in 1977
+  solid-state storage arrives at scale, on the fabrication curve
+  semiconductor memory was already riding. From here the branch
+  replaces actual post-1977 history; the actual industry is not
+  modelled as nodes.
+- **The branch (13 nodes, Era β, all `spine: false` — the tree's
+  existing branch marking).** The computing industry that should
+  have followed: software re-founded on zero-seek storage, a
+  replication doctrine instead of speculation, a flat memory
+  architecture instead of cache towers, the complexity budget spent
+  on verified systems, 2004 passed without a power wall, and socket
+  core counts on one geometric law — `compute_model` in the tree:
+  cores(year) = 11 × 2^((year − 1985) / 7.38), fitting Will's
+  anchors (≈11 cores 386-class, ≈21 Pentium-class, ≈500 in 2026,
+  1,000 by 2033) within ~5%. Validator R14 (new) enforces the law.
+- **The joins (the only edits to pre-existing nodes).** Three
+  additive prerequisites, so the branch is the soil Era I grows
+  from: `phext-substrate` ← `five-hundred-core-continuum`,
+  `personal-agi` ← `four-hundred-core-personal`, `ranch-compute` ←
+  `five-hundred-core-continuum`. No other pre-existing field of any
+  of the 232 nodes changed; every pre-existing coordinate is
+  byte-stable under R9 recomputation (asserted at build time by
+  extend_tree.py).
+- **Rule changes, with rationale.** R3's floor moved 2027 →
+  −1000000 (the floor was scope, not law; §11). R9's Volume axis is
+  signed — it was always `start − 2026`; pre-2027 starts simply make
+  it negative, and no existing coordinate changes. The Library axis
+  is the eras-list position; the five new eras append after Era V in
+  the list (Libraries 6–10) so existing coordinates never move —
+  display order on the page is by band start, not list position.
+  R14 is new (above). R10's three pre-existing claim conflicts are
+  untouched and remain Will's data call (§13).
 
 *End of the worked logic. The tree is the backstory; this document is
 its derivation, kept honest by the validator that reads the same data.*

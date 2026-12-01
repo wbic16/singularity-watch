@@ -10,7 +10,13 @@ R1  Identity & fields: node ids unique; every node carries id, name,
     node; null means no grounded bar).
 R2  Graph integrity: every prerequisite exists; no self-prerequisite;
     the graph is acyclic.
-R3  Windows: 2027 <= start <= end <= 2130 for every node.
+R3  Windows: -1000000 <= start <= end <= 2130 for every node. (The
+    floor was 2027 until the prehistory extension, task
+    30.10.8/12.10.16/10.11.15, EE 1951: the trunk runs to -400000.
+    The old floor was the tree's scope, not a law of the model; the
+    ceiling 2130 still binds — the endpoint has not moved. The floor
+    is set at -1000000 so the axis has headroom without pretending
+    precision about deep time.)
 R4  Start order: a node never starts before any prerequisite starts.
 R5  End rule (directed): a node's window may not end before any
     prerequisite's window ends.
@@ -46,6 +52,16 @@ R13 Endpoint: the endpoint specification object is present with all
     six components (persistence, succession, exit-rights, record,
     power, industry — the workshop skeleton's five, tick 5 Section A,
     plus industry, retained by recorded amendment: see LOGIC.md).
+R14 Compute law (the branch, added with the prehistory extension,
+    task 30.10.8/12.10.16/10.11.15): the tree carries a compute_model
+    stating one geometric law, cores(year) = base_cores x
+    2^((year - base_year) / doubling_years). Every node carrying a
+    "cores" field must sit within 10% of the law at its start year,
+    and every anchor in the model must sit within 10% of the law at
+    its anchor year. The anchors are Will's spec numbers (~11 cores
+    386-class, ~21 Pentium-class, ~500 in 2026, 1,000 by 2033); the
+    law is the single exponential that fits them, and this rule is
+    what keeps the branch's arithmetic honest instead of decorative.
 
 Reports (not failures): leaf nodes (nothing depends on them), the
 critical path, node counts by era / spine / grounding.
@@ -101,8 +117,8 @@ def main():
     for n in nodes:
         if n["era"] not in eras:
             problems.append(f"R2: {n['id']}: unknown era {n['era']}")
-        if not (2027 <= n["start"] <= n["end"] <= 2130):
-            problems.append(f"R3: {n['id']}: window {n['start']}-{n['end']} out of 2027-2130")
+        if not (-1000000 <= n["start"] <= n["end"] <= 2130):
+            problems.append(f"R3: {n['id']}: window {n['start']}-{n['end']} out of -1000000..2130")
         for p in n["prereqs"]:
             if p == n["id"]:
                 problems.append(f"R2: {n['id']}: self-prerequisite")
@@ -254,6 +270,29 @@ def main():
           f"doubling {math.log(2)/math.log(1+e['daily_growth']):.0f} d): "
           f"2037 {exoc(2037):.2e} W · 2083 K {kval(2083):.2f} · 2106 K {kval(2106):.2f} · "
           f"2130 {exoc(2130):.2e} W (K {kval(2130):.2f})")
+    # R14 — the branch's compute law
+    cm = tree.get("compute_model")
+    if cm is None:
+        problems.append("R14: tree carries no compute_model")
+    else:
+        def law(year):
+            return cm["base_cores"] * 2 ** ((year - cm["base_year"])
+                                            / cm["doubling_years"])
+        for a in cm.get("anchors", []):
+            want = law(a["year"])
+            if abs(a["cores"] - want) > 0.10 * want:
+                problems.append(f"R14: anchor {a['class']} claims {a['cores']} cores "
+                                f"at {a['year']}, law gives {want:.1f}")
+        for n in nodes:
+            if "cores" in n:
+                want = law(n["start"])
+                if abs(n["cores"] - want) > 0.10 * want:
+                    problems.append(f"R14: {n['id']}: claims {n['cores']} cores at "
+                                    f"{n['start']}, law gives {want:.1f}")
+        print(f"compute law (branch): cores = {cm['base_cores']} x "
+              f"2^((year-{cm['base_year']})/{cm['doubling_years']}) — "
+              + ", ".join(f"{a['year']}: {a['cores']} claimed / {law(a['year']):.0f} law"
+                          for a in cm.get("anchors", [])))
     # R11
     for n in nodes:
         pr = n.get("progress")

@@ -1,4 +1,33 @@
 {
+ "compute_model": {
+  "base_cores": 11,
+  "base_year": 1985,
+  "doubling_years": 7.38,
+  "law": "cores(year) = 11 x 2^((year - 1985) / 7.38) — cores per mainstream socket on the counterfactual branch.",
+  "anchors": [
+   {
+    "year": 1985,
+    "class": "386-class machine",
+    "cores": 11
+   },
+   {
+    "year": 1992,
+    "class": "Pentium-class machine",
+    "cores": 21
+   },
+   {
+    "year": 2026,
+    "class": "today's personal machine",
+    "cores": 500
+   },
+   {
+    "year": 2033,
+    "class": "the 2033 socket",
+    "cores": 1000
+   }
+  ],
+  "basis": "Will's anchor numbers are the spec (task 30.10.8/12.10.16/10.11.15, 2026-12-01): about 11 cores on a 386-class machine, about 21 on a Pentium-class, about 500 today (2026), 1,000 by 2033. A single geometric law fits all four anchors within about 5%: socket core count doubles every 7.38 years from 11 in 1985. That is far slower than the transistor budget's roughly 2-year doubling, deliberately: on the branch the budget is spent three ways — replicating simple cores, building the wide memory fabric and fast solid-state storage that feed them, and growing per-core capability — and replication takes the residual. Because no transistor is ever spent on speculation machinery or on cache hierarchies hiding slow storage, the residual is large and steady. Validator rule R14 checks every core-count node on the branch against this law within 10% at its start year, and the anchors themselves against the law within 10%."
+ },
  "endpoint": {
   "components": [
    {
@@ -75,6 +104,46 @@
    "name": "Era V — The Swarm Century",
    "start": 2085,
    "window": "2085–2130"
+  },
+  {
+   "blurb": "The deep foundations: energy kept, meaning transmitted, information stored outside the skull. Everything later is these three, compounded.",
+   "end": -30000,
+   "id": "era-h1",
+   "name": "Era −III — Fire, Word, and Sign",
+   "start": -400000,
+   "window": "400,000–30,000 BCE"
+  },
+  {
+   "blurb": "Surplus, strangers, and records: agriculture feeds cities, cities invent writing, writing invents number — the accounting stack computation will inherit.",
+   "end": 1150,
+   "id": "era-h2",
+   "name": "Era −II — Field, City, and Script",
+   "start": -10000,
+   "window": "10,000 BCE – 1150 CE"
+  },
+  {
+   "blurb": "Text goes industrial, knowledge gets a method, and muscle is replaced by engines built to tolerances a computer will one day require.",
+   "end": 1850,
+   "id": "era-h3",
+   "name": "Era −I — Print, Method, and Steam",
+   "start": 1440,
+   "window": "1440–1850"
+  },
+  {
+   "blurb": "Signal separates from substance: current becomes message, then switch, then circuit, then processor. The trunk ends in 1977 with every piece of the computer present — including solid-state storage, already on the logic curve.",
+   "end": 1977,
+   "id": "era-0",
+   "name": "Era 0 — The Electric Century",
+   "start": 1800,
+   "window": "1800–1977"
+  },
+  {
+   "blurb": "The branch: in 1977 solid-state storage arrives at scale and the seek-bound era never happens. The transistor budget is spent on replication and on real problems — no cache towers, no speculation machinery, no 2004 power wall — until the branch's 500-core personal machines become the soil Era I grows from.",
+   "end": 2033,
+   "id": "era-b",
+   "name": "Era β — The Road Not Taken",
+   "start": 1977,
+   "window": "1977–2033 · the branch"
   }
  ],
  "nodes": [
@@ -102,7 +171,9 @@
    ],
    "name": "Phext substrate at planetary scale",
    "part_of": null,
-   "prereqs": [],
+   "prereqs": [
+    "five-hundred-core-continuum"
+   ],
    "progress": null,
    "spine": true,
    "start": 2027,
@@ -125,7 +196,8 @@
    "name": "Personal AGI on owned hardware",
    "part_of": null,
    "prereqs": [
-    "phext-substrate"
+    "phext-substrate",
+    "four-hundred-core-personal"
    ],
    "progress": null,
    "spine": true,
@@ -143,7 +215,8 @@
    "name": "Ranch-scale distributed compute",
    "part_of": null,
    "prereqs": [
-    "personal-agi"
+    "personal-agi",
+    "five-hundred-core-continuum"
    ],
    "progress": {
     "basis": "measured",
@@ -4450,6 +4523,595 @@
    "spine": true,
    "start": 2115,
    "unlocks": "Kardashev 2.0 is not just power achieved but nobody lost: the table keeps every seat that was ever filled."
+  },
+  {
+   "coord": "6.1.3/38.-402026.1/1.300001.2",
+   "criterion": "Habitual, maintained fire at inhabited sites: ash and charcoal lenses and heat-altered stone recur across at least 3 stratigraphic layers at single sites (the Wonderwerk and Qesem record) — fire as a kept technology, not a borrowed event.",
+   "domain": "energy",
+   "end": -100000,
+   "era": "era-h1",
+   "grounding": "demonstrated-elsewhere",
+   "id": "controlled-fire",
+   "name": "Controlled fire",
+   "part_of": null,
+   "prereqs": [],
+   "progress": null,
+   "spine": true,
+   "start": -400000,
+   "unlocks": "Energy on demand, at a chosen place and hour: cooking, warmth, light, and the first technology that is kept rather than found."
+  },
+  {
+   "coord": "6.1.7/37.-152026.2/1.110001.2",
+   "criterion": "Fully compositional language in general use: by 40,000 BCE, populations on at least 3 continents produce pigment processing, personal ornament, and deliberate burial — behaviour that cannot spread or persist without compositional symbolic communication.",
+   "domain": "coordination",
+   "end": -40000,
+   "era": "era-h1",
+   "grounding": "demonstrated-elsewhere",
+   "id": "language",
+   "name": "Language",
+   "part_of": null,
+   "prereqs": [
+    "controlled-fire"
+   ],
+   "progress": null,
+   "spine": true,
+   "start": -150000,
+   "unlocks": "Arbitrary meaning, transmitted exactly: anything one mind can form, another can receive — the first lossless channel."
+  },
+  {
+   "coord": "6.1.7/36.-102026.3/1.70001.2",
+   "criterion": "Durable external symbols survive from at least 5 independent sites — engraved ochre, tally marks, representational art older than 30,000 years: storage of information outside any brain, the precondition of every record since.",
+   "domain": "coordination",
+   "end": -30000,
+   "era": "era-h1",
+   "grounding": "demonstrated-elsewhere",
+   "id": "symbolic-representation",
+   "name": "Symbolic representation",
+   "part_of": null,
+   "prereqs": [
+    "language"
+   ],
+   "progress": null,
+   "spine": true,
+   "start": -100000,
+   "unlocks": "Information leaves the skull: marks that stand for things, counts, and events, readable by strangers and by the future."
+  },
+  {
+   "coord": "7.1.6/35.-12026.1/1.2001.2",
+   "criterion": "Domesticated cereals and pulses under cultivation in at least 3 independent centres, sustaining settlement densities no foraging economy reaches: production, storage, and surplus as standing conditions, not windfalls.",
+   "domain": "life",
+   "end": -8000,
+   "era": "era-h2",
+   "grounding": "demonstrated-elsewhere",
+   "id": "agriculture",
+   "name": "Agriculture",
+   "part_of": null,
+   "prereqs": [
+    "symbolic-representation"
+   ],
+   "progress": null,
+   "spine": true,
+   "start": -10000,
+   "unlocks": "Food on a schedule: surplus exists, so specialists can — the energy subsidy every later institution is drawn against."
+  },
+  {
+   "coord": "7.1.7/34.-8026.2/1.2501.2",
+   "criterion": "Settlements of at least 10,000 inhabitants with full-time non-food specialists, monumental public works, and administered central stores — organisation at a scale no kin network carries.",
+   "domain": "coordination",
+   "end": -3500,
+   "era": "era-h2",
+   "grounding": "demonstrated-elsewhere",
+   "id": "cities",
+   "name": "Cities",
+   "part_of": null,
+   "prereqs": [
+    "agriculture"
+   ],
+   "progress": null,
+   "spine": true,
+   "start": -6000,
+   "unlocks": "Coordination beyond kinship: thousands of strangers fed, housed, taxed, and defended by administration rather than blood."
+  },
+  {
+   "coord": "7.1.7/33.-5426.3/1.1901.3",
+   "criterion": "A script records first accounts and then arbitrary utterance: administrative tablets survive in the tens of thousands and are decipherable today — durable, portable, checkable memory at civilisational scale.",
+   "domain": "coordination",
+   "end": -1500,
+   "era": "era-h2",
+   "grounding": "demonstrated-elsewhere",
+   "id": "writing",
+   "name": "Writing",
+   "part_of": null,
+   "prereqs": [
+    "cities"
+   ],
+   "progress": null,
+   "spine": true,
+   "start": -3400,
+   "unlocks": "Memory that outlives and out-travels its maker: accounts first, then anything sayable — the record becomes an institution."
+  },
+  {
+   "coord": "7.1.2/32.-4026.4/1.2801.3",
+   "criterion": "Place-value notation in computational use (Babylonian sexagesimal place value) completed by an explicit zero treated as a number with arithmetic rules (Brahmagupta, 628 CE) — the notation every later calculating engine, human or mechanical, inherits.",
+   "domain": "intelligence",
+   "end": 800,
+   "era": "era-h2",
+   "grounding": "demonstrated-elsewhere",
+   "id": "positional-number",
+   "name": "Positional number and zero",
+   "part_of": null,
+   "prereqs": [
+    "writing"
+   ],
+   "progress": null,
+   "spine": true,
+   "start": -2000,
+   "unlocks": "Magnitude carried by position: arithmetic stops depending on the size of the notation, so calculation itself can scale."
+  },
+  {
+   "coord": "7.1.1/32.-1921.5/1.1046.2",
+   "criterion": "Paper in mass production and transcontinental use (the Cai Lun process, 105 CE; mills across Asia and into Europe by 1150): the cost of a durable page falls orders of magnitude below clay, parchment, or bamboo.",
+   "domain": "substrate",
+   "end": 1150,
+   "era": "era-h2",
+   "grounding": "demonstrated-elsewhere",
+   "id": "paper",
+   "name": "Paper",
+   "part_of": null,
+   "prereqs": [
+    "writing"
+   ],
+   "progress": null,
+   "spine": true,
+   "start": 105,
+   "unlocks": "A writing surface cheaper than the labour of writing: records stop being precious objects and become a medium."
+  },
+  {
+   "coord": "8.1.1/31.-586.1/1.161.2",
+   "criterion": "Movable-type presses produce at least 10 million books within 60 years of 1440 — more than the scribal output of the preceding millennium — and printed texts become the substrate the scientific literature compounds on.",
+   "domain": "substrate",
+   "end": 1600,
+   "era": "era-h3",
+   "grounding": "demonstrated-elsewhere",
+   "id": "printing",
+   "name": "Printing",
+   "part_of": null,
+   "prereqs": [
+    "paper",
+    "positional-number"
+   ],
+   "progress": null,
+   "spine": true,
+   "start": 1440,
+   "unlocks": "Text replication goes industrial: identical copies in the millions, so error can be found once and fixed everywhere."
+  },
+  {
+   "coord": "8.1.2/30.-483.2/1.145.2",
+   "criterion": "Published, reproducible, mathematical accounts of nature that successors correct in print — the 1543 annus mirabilis (Copernicus, Vesalius) to the Principia (1687): a literature whose errors are found and fixed by the method itself.",
+   "domain": "intelligence",
+   "end": 1687,
+   "era": "era-h3",
+   "grounding": "demonstrated-elsewhere",
+   "id": "scientific-method",
+   "name": "The scientific method",
+   "part_of": null,
+   "prereqs": [
+    "printing",
+    "positional-number"
+   ],
+   "progress": null,
+   "spine": true,
+   "start": 1543,
+   "unlocks": "Claims that carry their evidence and their mathematics, corrected in public: knowledge becomes a compounding asset."
+  },
+  {
+   "coord": "8.1.4/29.-314.3/1.139.2",
+   "criterion": "Steam engines at work in the thousands, interchangeable parts in production, machine tools holding thousandths of an inch, and per-capita energy use doubling: the manufacturing base without which no electronic industry is buildable.",
+   "domain": "industry",
+   "end": 1850,
+   "era": "era-h3",
+   "grounding": "demonstrated-elsewhere",
+   "id": "industrialization",
+   "name": "Industrialization",
+   "part_of": null,
+   "prereqs": [
+    "scientific-method"
+   ],
+   "progress": null,
+   "spine": true,
+   "start": 1712,
+   "unlocks": "Inanimate prime movers and precision machine tools: making things stops being muscle-bound, and tolerances reach what calculating engines will need."
+  },
+  {
+   "coord": "9.1.3/28.-226.1/1.81.3",
+   "criterion": "Controlled current from the voltaic pile (1800) through electromagnetic induction (1831) and Maxwell's equations (1865) to dynamos and distribution networks by 1880: electricity as an engineered, measurable, deliverable quantity.",
+   "domain": "energy",
+   "end": 1880,
+   "era": "era-0",
+   "grounding": "demonstrated-elsewhere",
+   "id": "electricity",
+   "name": "Electricity",
+   "part_of": null,
+   "prereqs": [
+    "industrialization"
+   ],
+   "progress": null,
+   "spine": true,
+   "start": 1800,
+   "unlocks": "Current on demand, quantitatively understood: energy that can carry a signal — the medium computing will be made of."
+  },
+  {
+   "coord": "9.1.7/51.-189.2/1.44.1",
+   "criterion": "Commercial telegraph networks carry messages across continents in minutes, including a working transatlantic cable (1866): communication latency falls from weeks to minutes and never goes back.",
+   "domain": "coordination",
+   "end": 1880,
+   "era": "era-0",
+   "grounding": "demonstrated-elsewhere",
+   "id": "telegraphy",
+   "name": "Telegraphy",
+   "part_of": null,
+   "prereqs": [
+    "electricity"
+   ],
+   "progress": null,
+   "spine": true,
+   "start": 1837,
+   "unlocks": "Information decouples from transport: the first planetary nervous system, and the first industry whose product is signal."
+  },
+  {
+   "coord": "9.1.1/27.-122.3/1.22.2",
+   "criterion": "Active electronic devices in production and at war scale (Fleming's valve 1904, de Forest's Audion 1906, mass-produced tubes across First World War radio): electronic amplification and switching as catalogue parts.",
+   "domain": "substrate",
+   "end": 1925,
+   "era": "era-0",
+   "grounding": "demonstrated-elsewhere",
+   "id": "vacuum-tube",
+   "name": "The vacuum tube",
+   "part_of": null,
+   "prereqs": [
+    "electricity"
+   ],
+   "progress": null,
+   "spine": true,
+   "start": 1904,
+   "unlocks": "A current controls a current: amplification and switching exist as manufacturable devices — the logic element is born."
+  },
+  {
+   "coord": "9.1.1/26.-79.4/1.10.2",
+   "criterion": "Solid-state amplification demonstrated (Bell Labs, 1947) and in commercial production, silicon included, by 1954–56: the switching element as a speck of crystal, manufacturable on the same lines that will print whole circuits.",
+   "domain": "substrate",
+   "end": 1956,
+   "era": "era-0",
+   "grounding": "demonstrated-elsewhere",
+   "id": "transistor",
+   "name": "The transistor",
+   "part_of": null,
+   "prereqs": [
+    "vacuum-tube"
+   ],
+   "progress": null,
+   "spine": true,
+   "start": 1947,
+   "unlocks": "The switch loses its vacuum, its heater, and its fragility: electronics becomes solid-state, and cost starts its long fall."
+  },
+  {
+   "coord": "9.1.1/25.-68.5/1.14.4",
+   "criterion": "Whole circuits fabricated as single objects (Kilby and Noyce, 1958–59) and sold as standard catalogue families (TTL, then CMOS) by 1971: interconnection — the historical cost centre of electronics — collapses into the fabrication step.",
+   "domain": "substrate",
+   "end": 1971,
+   "era": "era-0",
+   "grounding": "demonstrated-elsewhere",
+   "id": "integrated-circuit",
+   "name": "The integrated circuit",
+   "part_of": null,
+   "prereqs": [
+    "transistor"
+   ],
+   "progress": null,
+   "spine": true,
+   "start": 1958,
+   "unlocks": "The unit of manufacture becomes the system, not the component: complexity is printed, not assembled."
+  },
+  {
+   "coord": "9.1.1/24.-56.6/1.8.2",
+   "criterion": "Semiconductor RAM in production at kilobit scale (Intel 1103, 1970) displacing magnetic core in new designs: memory as a printed circuit element, its cost per bit falling on the fabrication cadence.",
+   "domain": "substrate",
+   "end": 1977,
+   "era": "era-0",
+   "grounding": "demonstrated-elsewhere",
+   "id": "semiconductor-memory",
+   "name": "Semiconductor memory",
+   "part_of": null,
+   "prereqs": [
+    "integrated-circuit"
+   ],
+   "progress": null,
+   "spine": true,
+   "start": 1970,
+   "unlocks": "Storage is already solid-state and riding the same fabrication curve as logic — the fact the 1977 branch seizes on."
+  },
+  {
+   "coord": "9.1.1/23.-55.7/1.7.2",
+   "criterion": "Complete CPUs on single chips in volume production and second sourcing (4004, 1971; 8080, Z80, 6502 by 1976–77): computation as a catalogue part at consumer prices — the trunk's last gift to both timelines.",
+   "domain": "substrate",
+   "end": 1977,
+   "era": "era-0",
+   "grounding": "demonstrated-elsewhere",
+   "id": "microprocessor",
+   "name": "The microprocessor",
+   "part_of": null,
+   "prereqs": [
+    "integrated-circuit"
+   ],
+   "progress": null,
+   "spine": true,
+   "start": 1971,
+   "unlocks": "A complete computer becomes a component: anything can contain computation, and the personal machine is now inevitable."
+  },
+  {
+   "coord": "10.2.1/23.-49.1/1.8.3",
+   "criterion": "By 1984 the branch's flagship machines are specified with zero rotating storage: solid-state storage ships at system scale, its cost per megabyte halves on the fabrication cadence, and random-access latency of at most 100 microseconds is the default assumption of system design — three orders of magnitude below disk seek, from the start.",
+   "domain": "substrate",
+   "end": 1984,
+   "era": "era-b",
+   "grounding": "projected",
+   "id": "ssd-breakthrough-1977",
+   "name": "The 1977 SSD breakthrough — the fork",
+   "part_of": null,
+   "prereqs": [
+    "semiconductor-memory",
+    "integrated-circuit"
+   ],
+   "progress": null,
+   "spine": false,
+   "start": 1977,
+   "unlocks": "The trunk forks: storage joins logic on the semiconductor curve in 1977, and the seek-bound, spinning-rust era never happens."
+  },
+  {
+   "coord": "10.2.1/54.-47.2/1.10.2",
+   "criterion": "By 1988 the branch's flagship operating system and database are designed storage-latency-first: their published architectures contain no seek-optimisation machinery (no elevator schedulers, no defragmentation, no batching to amortise rotation), and random-read latency at most 1% of the spinning-disk baseline is a stated design assumption.",
+   "domain": "substrate",
+   "end": 1988,
+   "era": "era-b",
+   "grounding": "projected",
+   "id": "zero-seek-software",
+   "name": "Software re-founded on instant storage",
+   "part_of": null,
+   "prereqs": [
+    "ssd-breakthrough-1977"
+   ],
+   "progress": null,
+   "spine": false,
+   "start": 1979,
+   "unlocks": "Operating systems and databases designed for storage that answers at memory-adjacent latency: no seek to schedule around, ever."
+  },
+  {
+   "coord": "10.2.2/22.-43.3/1.8.2",
+   "criterion": "By 1990 the branch's flagship processor design papers document the rule in their own numbers: at least 80% of die area is replicated cores plus interconnect and memory fabric, and 0% is speculation machinery — no speculative execution, no out-of-order machinery guessing at the future.",
+   "domain": "intelligence",
+   "end": 1990,
+   "era": "era-b",
+   "grounding": "projected",
+   "id": "replication-doctrine",
+   "name": "The replication doctrine",
+   "part_of": null,
+   "prereqs": [
+    "microprocessor",
+    "ssd-breakthrough-1977"
+   ],
+   "progress": null,
+   "spine": false,
+   "start": 1983,
+   "unlocks": "The industry's constitution: spend transistors on replicating a simple, verified core and on the fabric that feeds it — never on predicting the program."
+  },
+  {
+   "coord": "10.2.1/21.-41.4/1.6.3",
+   "cores": 11,
+   "criterion": "A 386-class process node ships a socket of 11 simple cores (the growth law's 1985 anchor: 11 x 2^0 = 11) at a personal-machine price, sustaining at least 85% parallel efficiency on the published throughput suite.",
+   "domain": "substrate",
+   "end": 1990,
+   "era": "era-b",
+   "grounding": "projected",
+   "id": "eleven-core-socket",
+   "name": "Eleven cores on a 386-class machine",
+   "part_of": null,
+   "prereqs": [
+    "replication-doctrine"
+   ],
+   "progress": null,
+   "spine": false,
+   "start": 1985,
+   "unlocks": "The personal machine is born parallel: throughput, not clock, is the number that doubles."
+  },
+  {
+   "coord": "10.2.1/53.-38.5/1.9.2",
+   "criterion": "Flagship branch machines of 1996 document at most 1 hardware cache level between core and memory fabric — no L2/L3 pyramid, no coherence cathedral — with sustained random-access bandwidth per core at least 10x the actual-history 1996 baseline.",
+   "domain": "substrate",
+   "end": 1996,
+   "era": "era-b",
+   "grounding": "projected",
+   "id": "flat-memory-architecture",
+   "name": "The flat memory architecture",
+   "part_of": null,
+   "prereqs": [
+    "eleven-core-socket",
+    "zero-seek-software"
+   ],
+   "progress": null,
+   "spine": false,
+   "start": 1988,
+   "unlocks": "No towering cache hierarchies: one shallow level against a wide fabric and fast storage, because storage was never slow enough to hide."
+  },
+  {
+   "coord": "10.2.1/20.-34.6/1.6.3",
+   "cores": 21,
+   "criterion": "A Pentium-class process node ships about 21 cores per socket (the growth law at 1992: 21) as the standard personal configuration, and no branch flagship carries an out-of-order speculative core — the actual-history detour simply does not occur.",
+   "domain": "substrate",
+   "end": 1997,
+   "era": "era-b",
+   "grounding": "projected",
+   "id": "twentyone-core-pentium-class",
+   "name": "Twenty-one cores, Pentium-class",
+   "part_of": null,
+   "prereqs": [
+    "eleven-core-socket"
+   ],
+   "progress": null,
+   "spine": false,
+   "start": 1992,
+   "unlocks": "The standard personal configuration is a small fleet: the single-thread race of actual history is never run."
+  },
+  {
+   "coord": "10.2.2/52.-30.7/1.9.2",
+   "criterion": "By 2004 the branch's flagship operating system ships with a machine-checked kernel correctness proof and capability-based isolation as defaults — the class of work actual history deferred for decades while it remediated its own architecture.",
+   "domain": "intelligence",
+   "end": 2004,
+   "era": "era-b",
+   "grounding": "projected",
+   "id": "verified-systems-mainline",
+   "name": "Complexity spent on real problems",
+   "part_of": null,
+   "prereqs": [
+    "flat-memory-architecture",
+    "twentyone-core-pentium-class"
+   ],
+   "progress": null,
+   "spine": false,
+   "start": 1996,
+   "unlocks": "The decade actual history burned on speculation machinery goes to correctness: capability security and verified systems as the flagship features."
+  },
+  {
+   "coord": "10.2.1/19.-25.8/1.7.3",
+   "cores": 50,
+   "criterion": "Workstation sockets reach about 50 cores (the growth law at 2001: 49) at per-socket power no greater than the branch's 1992 flagship — the doubling arrives as cores, not as heat.",
+   "domain": "substrate",
+   "end": 2007,
+   "era": "era-b",
+   "grounding": "projected",
+   "id": "fifty-core-workstation",
+   "name": "The fifty-core workstation",
+   "part_of": null,
+   "prereqs": [
+    "twentyone-core-pentium-class"
+   ],
+   "progress": null,
+   "spine": false,
+   "start": 2001,
+   "unlocks": "Personal machines are throughput machines: a workstation is a small cluster that happens to share a socket."
+  },
+  {
+   "coord": "10.2.3/51.-24.9/1.7.1",
+   "criterion": "The branch's 2006 flagship raises delivered throughput at least 1.8x over its 2004 predecessor at equal or lower socket power, with clock-frequency growth of at most 10% — where actual history's Dennard wall ended frequency scaling and forced the speculation era, the branch's doubling comes from cores, as it always had.",
+   "domain": "energy",
+   "end": 2008,
+   "era": "era-b",
+   "grounding": "projected",
+   "id": "the-wall-that-wasnt",
+   "name": "2004: the wall that wasn't",
+   "part_of": null,
+   "prereqs": [
+    "verified-systems-mainline",
+    "fifty-core-workstation"
+   ],
+   "progress": null,
+   "spine": false,
+   "start": 2002,
+   "unlocks": "The branch passes 2004 without a power wall: frequency plateaus gently, throughput doubles on schedule, and nobody builds a cathedral to a wall they never hit."
+  },
+  {
+   "coord": "10.2.1/18.-18.10/1.6.2",
+   "cores": 96,
+   "criterion": "Server sockets reach the hundred-core class — at least 95 cores (the growth law at 2008: 95) — as the standard datacenter unit, with per-core performance deliberately unchanged from the previous generation: all growth is replication.",
+   "domain": "substrate",
+   "end": 2013,
+   "era": "era-b",
+   "grounding": "projected",
+   "id": "hundred-core-server",
+   "name": "The hundred-core server",
+   "part_of": null,
+   "prereqs": [
+    "fifty-core-workstation"
+   ],
+   "progress": null,
+   "spine": false,
+   "start": 2008,
+   "unlocks": "Servers stop being bigger PCs and become what they always wanted to be: hundreds of simple engines behind one fabric."
+  },
+  {
+   "coord": "10.2.1/17.-10.11/1.6.2",
+   "cores": 202,
+   "criterion": "Mainstream sockets ship about 200 cores (the growth law at 2016: 202) with the flat memory architecture intact — still at most 1 cache level, the fabric scaled instead of the hierarchy deepened.",
+   "domain": "substrate",
+   "end": 2021,
+   "era": "era-b",
+   "grounding": "projected",
+   "id": "two-hundred-core",
+   "name": "Two hundred cores",
+   "part_of": null,
+   "prereqs": [
+    "hundred-core-server"
+   ],
+   "progress": null,
+   "spine": false,
+   "start": 2016,
+   "unlocks": "The socket is a neighbourhood: two hundred engines, one memory fabric, no hero core."
+  },
+  {
+   "coord": "10.2.1/16.-3.12/1.4.3",
+   "cores": 400,
+   "criterion": "Personal machines ship about 400 cores per socket (the growth law at 2023: 389) at consumer prices — the hardware base Era I's personal AGI will simply assume.",
+   "domain": "substrate",
+   "end": 2026,
+   "era": "era-b",
+   "grounding": "projected",
+   "id": "four-hundred-core-personal",
+   "name": "Four hundred cores, personal",
+   "part_of": null,
+   "prereqs": [
+    "two-hundred-core"
+   ],
+   "progress": null,
+   "spine": false,
+   "start": 2023,
+   "unlocks": "What actual history calls a server rack, the branch calls a desk: the personal machine absorbs the datacenter's shape."
+  },
+  {
+   "coord": "10.2.1/15.0.13/1.4.4",
+   "cores": 500,
+   "criterion": "By 2026 the branch's standard personal machine carries about 500 simple cores (the growth law at 2026: 517; Will's anchor: about 500 today) on one socket behind the flat memory fabric, with solid-state storage at memory-adjacent latency — the configuration the Exocortex era is founded on.",
+   "domain": "substrate",
+   "end": 2029,
+   "era": "era-b",
+   "grounding": "projected",
+   "id": "five-hundred-core-continuum",
+   "name": "The 500-core continuum, 2026",
+   "part_of": null,
+   "prereqs": [
+    "four-hundred-core-personal"
+   ],
+   "progress": null,
+   "spine": false,
+   "start": 2026,
+   "unlocks": "The soil of Era I: half a thousand simple cores and instant storage on every desk — the branch hands the future a machine worth building an exocortex on."
+  },
+  {
+   "coord": "10.2.1/51.7.14/1.1.1",
+   "cores": 1000,
+   "criterion": "A production socket ships 1,000 cores in 2033 (the growth law at 2033: 997), closing the branch's stated arc: 11 cores in 1985 to 1,000 in 2033 on one geometric law, with no power wall, no speculation era, and no cache cathedral anywhere on the road.",
+   "domain": "substrate",
+   "end": 2033,
+   "era": "era-b",
+   "grounding": "projected",
+   "id": "thousand-core-socket",
+   "name": "The thousand-core socket",
+   "part_of": null,
+   "prereqs": [
+    "five-hundred-core-continuum"
+   ],
+   "progress": null,
+   "spine": false,
+   "start": 2033,
+   "unlocks": "A thousand engines per socket by 2033 — the branch's second half-century opens where actual history's road never pointed."
   }
  ],
  "power_model": {
@@ -4550,6 +5212,32 @@
   "ranch-compute",
   "personal-agi",
   "phext-substrate",
+  "five-hundred-core-continuum",
+  "four-hundred-core-personal",
+  "two-hundred-core",
+  "hundred-core-server",
+  "fifty-core-workstation",
+  "twentyone-core-pentium-class",
+  "eleven-core-socket",
+  "replication-doctrine",
+  "ssd-breakthrough-1977",
+  "microprocessor",
+  "semiconductor-memory",
+  "integrated-circuit",
+  "transistor",
+  "vacuum-tube",
+  "electricity",
+  "industrialization",
+  "scientific-method",
+  "printing",
+  "paper",
+  "positional-number",
+  "writing",
+  "cities",
+  "agriculture",
+  "symbolic-representation",
+  "language",
+  "controlled-fire",
   "kardashev-2-world-line-census",
   "stellar-husbandry-lifetime-extension",
   "persistence-every-seat-kept",
@@ -4604,6 +5292,7 @@
   "superconductors-grid-pilot-line",
   "global-solar",
   "exocortex-network-planetary-federation",
+  "thousand-core-socket",
   "ai-science-discovery-throughput",
   "billion-token-memory-live-working-memory",
   "agi-20-watts-twenty-watt-instance",
@@ -4614,6 +5303,8 @@
   "ranch-compute-fleet-observability",
   "personal-agi-owned-deployment-kit",
   "phext-substrate-planetary-serving",
+  "the-wall-that-wasnt",
+  "telegraphy",
   "kardashev-2-power-governance",
   "stellar-husbandry-burn-rate-control",
   "dyson-ten-deep-system-distribution",
@@ -4668,6 +5359,7 @@
   "aligned-agi-provenance-audit",
   "personal-agi-data-vault",
   "phext-substrate-sq-live-edit",
+  "verified-systems-mainline",
   "kardashev-2-full-output-metering",
   "stellar-husbandry-mass-return",
   "dyson-ten-swarm-densification",
@@ -4712,6 +5404,7 @@
   "aligned-agi-eval-suite",
   "personal-agi-persistent-agent-loop",
   "phext-substrate-libphext-ports",
+  "flat-memory-architecture",
   "swarm-coordination-phext-protocol",
   "mars-base",
   "beamed-power-long-range-beam",
@@ -4738,9 +5431,10 @@
   "ranch-compute-fleet-provisioning",
   "personal-agi-local-inference-stack",
   "phext-substrate-core-format",
+  "zero-seek-software",
   "closed-loop"
  ],
- "subtitle": "The backstory of The Exocortex of 2130: every technology on the dependency path from 2027 to a Type II civilization, derived backwards from the endpoint — each step is here because 2130 cannot exist without it, or is marked as a branch.",
+ "subtitle": "The backstory of The Exocortex of 2130: the whole dependency path — from controlled fire to the electric century, where the trunk forks at the 1977 SSD breakthrough and the branch models the computing industry that should have followed — derived backwards from the endpoint. Each step is here because what follows cannot exist without it, or is marked as a branch.",
  "task": "32.5.10/7.5.10/6.5.9",
  "title": "The Kardashev 2.0 Tech Tree"
 }

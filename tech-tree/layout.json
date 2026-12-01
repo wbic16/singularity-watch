@@ -1,5 +1,5 @@
 {
- "source_tree_sha256": "d6553d63eaa72303b912400a442c781cbab416b7b6e9275bba69682af60f19c2",
+ "source_tree_sha256": "1e050edb7e9cb631e4f37e50a9302df38f15da09bd6c1474b474342a88849a75",
  "model": "single-plane",
  "note": "Single-plane layout (Will, 2026-11-29: 'flow all eras into one view that tracks left to right in bands of equivalent complexity'). Columns are global dependency depth over the full anchor graph; bands are the depth columns; eras flow across the bands. Supersedes the per-era panel placement computed over the frozen graph (b8406ab2280b521d4d30aaeb83ad0390edd6f2ae83450f2512983ae83ca2cba5) by layout_civ.py, kept as history.",
  "metrics": {
@@ -11,10 +11,10 @@
   "axisH": 64
  },
  "world": {
-  "w": 4324,
+  "w": 11812,
   "h": 2392
  },
- "depth_max": 13,
+ "depth_max": 37,
  "rows_max": 7,
  "bands": [
   {
@@ -27,84 +27,84 @@
   {
    "depth": 1,
    "col": 2,
-   "count": 3,
+   "count": 1,
    "x": 322,
    "w": 248
   },
   {
    "depth": 2,
    "col": 3,
-   "count": 7,
+   "count": 1,
    "x": 634,
    "w": 248
   },
   {
    "depth": 3,
    "col": 4,
-   "count": 6,
+   "count": 1,
    "x": 946,
    "w": 248
   },
   {
    "depth": 4,
    "col": 5,
-   "count": 3,
+   "count": 1,
    "x": 1258,
    "w": 248
   },
   {
    "depth": 5,
    "col": 6,
-   "count": 6,
+   "count": 1,
    "x": 1570,
    "w": 248
   },
   {
    "depth": 6,
    "col": 7,
-   "count": 4,
+   "count": 2,
    "x": 1882,
    "w": 248
   },
   {
    "depth": 7,
    "col": 8,
-   "count": 5,
+   "count": 1,
    "x": 2194,
    "w": 248
   },
   {
    "depth": 8,
    "col": 9,
-   "count": 4,
+   "count": 1,
    "x": 2506,
    "w": 248
   },
   {
    "depth": 9,
    "col": 10,
-   "count": 3,
+   "count": 1,
    "x": 2818,
    "w": 248
   },
   {
    "depth": 10,
    "col": 11,
-   "count": 2,
+   "count": 1,
    "x": 3130,
    "w": 248
   },
   {
    "depth": 11,
    "col": 12,
-   "count": 3,
+   "count": 2,
    "x": 3442,
    "w": 248
   },
   {
    "depth": 12,
    "col": 13,
-   "count": 2,
+   "count": 1,
    "x": 3754,
    "w": 248
   },
@@ -114,458 +114,934 @@
    "count": 1,
    "x": 4066,
    "w": 248
+  },
+  {
+   "depth": 14,
+   "col": 15,
+   "count": 2,
+   "x": 4378,
+   "w": 248
+  },
+  {
+   "depth": 15,
+   "col": 16,
+   "count": 1,
+   "x": 4690,
+   "w": 248
+  },
+  {
+   "depth": 16,
+   "col": 17,
+   "count": 2,
+   "x": 5002,
+   "w": 248
+  },
+  {
+   "depth": 17,
+   "col": 18,
+   "count": 1,
+   "x": 5314,
+   "w": 248
+  },
+  {
+   "depth": 18,
+   "col": 19,
+   "count": 2,
+   "x": 5626,
+   "w": 248
+  },
+  {
+   "depth": 19,
+   "col": 20,
+   "count": 2,
+   "x": 5938,
+   "w": 248
+  },
+  {
+   "depth": 20,
+   "col": 21,
+   "count": 2,
+   "x": 6250,
+   "w": 248
+  },
+  {
+   "depth": 21,
+   "col": 22,
+   "count": 1,
+   "x": 6562,
+   "w": 248
+  },
+  {
+   "depth": 22,
+   "col": 23,
+   "count": 1,
+   "x": 6874,
+   "w": 248
+  },
+  {
+   "depth": 23,
+   "col": 24,
+   "count": 1,
+   "x": 7186,
+   "w": 248
+  },
+  {
+   "depth": 24,
+   "col": 25,
+   "count": 2,
+   "x": 7498,
+   "w": 248
+  },
+  {
+   "depth": 25,
+   "col": 26,
+   "count": 3,
+   "x": 7810,
+   "w": 248
+  },
+  {
+   "depth": 26,
+   "col": 27,
+   "count": 7,
+   "x": 8122,
+   "w": 248
+  },
+  {
+   "depth": 27,
+   "col": 28,
+   "count": 6,
+   "x": 8434,
+   "w": 248
+  },
+  {
+   "depth": 28,
+   "col": 29,
+   "count": 3,
+   "x": 8746,
+   "w": 248
+  },
+  {
+   "depth": 29,
+   "col": 30,
+   "count": 6,
+   "x": 9058,
+   "w": 248
+  },
+  {
+   "depth": 30,
+   "col": 31,
+   "count": 4,
+   "x": 9370,
+   "w": 248
+  },
+  {
+   "depth": 31,
+   "col": 32,
+   "count": 5,
+   "x": 9682,
+   "w": 248
+  },
+  {
+   "depth": 32,
+   "col": 33,
+   "count": 4,
+   "x": 9994,
+   "w": 248
+  },
+  {
+   "depth": 33,
+   "col": 34,
+   "count": 3,
+   "x": 10306,
+   "w": 248
+  },
+  {
+   "depth": 34,
+   "col": 35,
+   "count": 2,
+   "x": 10618,
+   "w": 248
+  },
+  {
+   "depth": 35,
+   "col": 36,
+   "count": 3,
+   "x": 10930,
+   "w": 248
+  },
+  {
+   "depth": 36,
+   "col": 37,
+   "count": 2,
+   "x": 11242,
+   "w": 248
+  },
+  {
+   "depth": 37,
+   "col": 38,
+   "count": 1,
+   "x": 11554,
+   "w": 248
   }
  ],
  "eras": {
   "era-1": {
-   "min_depth": 0,
-   "max_depth": 3,
+   "min_depth": 24,
+   "max_depth": 27,
    "count": 11,
-   "x0": 10,
-   "x1": 1194,
-   "cx": 644.5454545454545,
-   "cy": 924.3636363636364
+   "x0": 7498,
+   "x1": 8682,
+   "cx": 8132.545454545455,
+   "cy": 954.7272727272727
   },
   "era-2": {
-   "min_depth": 2,
-   "max_depth": 5,
+   "min_depth": 26,
+   "max_depth": 29,
    "count": 12,
-   "x0": 634,
-   "x1": 1818,
-   "cx": 1278.0,
+   "x0": 8122,
+   "x1": 9306,
+   "cx": 8766.0,
    "cy": 1005.3333333333334
   },
   "era-3": {
-   "min_depth": 5,
-   "max_depth": 7,
+   "min_depth": 29,
+   "max_depth": 31,
    "count": 12,
-   "x0": 1570,
-   "x1": 2442,
-   "cx": 2058.0,
+   "x0": 9058,
+   "x1": 9930,
+   "cx": 9546.0,
    "cy": 838.3333333333334
   },
   "era-4": {
-   "min_depth": 8,
-   "max_depth": 10,
+   "min_depth": 32,
+   "max_depth": 34,
    "count": 8,
-   "x0": 2506,
-   "x1": 3378,
-   "cx": 2825.0,
-   "cy": 601.75
+   "x0": 9994,
+   "x1": 10866,
+   "cx": 10313.0,
+   "cy": 643.5
   },
   "era-5": {
+   "min_depth": 34,
+   "max_depth": 37,
+   "count": 7,
+   "x0": 10618,
+   "x1": 11802,
+   "cx": 11187.714285714286,
+   "cy": 416.85714285714283
+  },
+  "era-h1": {
+   "min_depth": 0,
+   "max_depth": 2,
+   "count": 3,
+   "x0": 10,
+   "x1": 882,
+   "cx": 446.0,
+   "cy": 226.0
+  },
+  "era-h2": {
+   "min_depth": 3,
+   "max_depth": 6,
+   "count": 5,
+   "x0": 946,
+   "x1": 2130,
+   "cx": 1631.6,
+   "cy": 292.8
+  },
+  "era-h3": {
+   "min_depth": 7,
+   "max_depth": 9,
+   "count": 3,
+   "x0": 2194,
+   "x1": 3066,
+   "cx": 2630.0,
+   "cy": 226.0
+  },
+  "era-0": {
    "min_depth": 10,
-   "max_depth": 13,
+   "max_depth": 14,
    "count": 7,
    "x0": 3130,
-   "x1": 4314,
-   "cx": 3699.714285714286,
-   "cy": 464.57142857142856
+   "x1": 4626,
+   "cx": 3922.5714285714284,
+   "cy": 321.42857142857144
+  },
+  "era-b": {
+   "min_depth": 15,
+   "max_depth": 24,
+   "count": 14,
+   "x0": 4690,
+   "x1": 7746,
+   "cx": 6106.571428571428,
+   "cy": 321.42857142857144
   }
  },
  "tiles": {
+  "thousand-core-socket": {
+   "era": "era-b",
+   "depth": 24,
+   "col": 25,
+   "row": 1,
+   "x": 7498,
+   "y": 74
+  },
   "phext-substrate": {
    "era": "era-1",
+   "depth": 24,
+   "col": 25,
+   "row": 2,
+   "x": 7498,
+   "y": 408
+  },
+  "billion-token-memory": {
+   "era": "era-1",
+   "depth": 25,
+   "col": 26,
+   "row": 1,
+   "x": 7810,
+   "y": 74
+  },
+  "memory-integrity": {
+   "era": "era-1",
+   "depth": 25,
+   "col": 26,
+   "row": 2,
+   "x": 7810,
+   "y": 408
+  },
+  "personal-agi": {
+   "era": "era-1",
+   "depth": 25,
+   "col": 26,
+   "row": 3,
+   "x": 7810,
+   "y": 742
+  },
+  "ranch-compute": {
+   "era": "era-1",
+   "depth": 26,
+   "col": 27,
+   "row": 1,
+   "x": 8122,
+   "y": 74
+  },
+  "bci": {
+   "era": "era-2",
+   "depth": 26,
+   "col": 27,
+   "row": 2,
+   "x": 8122,
+   "y": 408
+  },
+  "agi-20-watts": {
+   "era": "era-1",
+   "depth": 26,
+   "col": 27,
+   "row": 3,
+   "x": 8122,
+   "y": 742
+  },
+  "exocortex-network": {
+   "era": "era-1",
+   "depth": 26,
+   "col": 27,
+   "row": 4,
+   "x": 8122,
+   "y": 1076
+  },
+  "substrate-surviving-identity": {
+   "era": "era-1",
+   "depth": 26,
+   "col": 27,
+   "row": 5,
+   "x": 8122,
+   "y": 1410
+  },
+  "aligned-agi": {
+   "era": "era-1",
+   "depth": 26,
+   "col": 27,
+   "row": 6,
+   "x": 8122,
+   "y": 1744
+  },
+  "ai-science": {
+   "era": "era-1",
+   "depth": 26,
+   "col": 27,
+   "row": 7,
+   "x": 8122,
+   "y": 2078
+  },
+  "solar-hyperscaler": {
+   "era": "era-1",
+   "depth": 27,
+   "col": 28,
+   "row": 1,
+   "x": 8434,
+   "y": 74
+  },
+  "autonomous-construction": {
+   "era": "era-2",
+   "depth": 27,
+   "col": 28,
+   "row": 2,
+   "x": 8434,
+   "y": 408
+  },
+  "succession": {
+   "era": "era-2",
+   "depth": 27,
+   "col": 28,
+   "row": 3,
+   "x": 8434,
+   "y": 742
+  },
+  "longevity": {
+   "era": "era-2",
+   "depth": 27,
+   "col": 28,
+   "row": 4,
+   "x": 8434,
+   "y": 1076
+  },
+  "superconductors": {
+   "era": "era-2",
+   "depth": 27,
+   "col": 28,
+   "row": 5,
+   "x": 8434,
+   "y": 1410
+  },
+  "fusion-pilot": {
+   "era": "era-2",
+   "depth": 27,
+   "col": 28,
+   "row": 6,
+   "x": 8434,
+   "y": 1744
+  },
+  "grid-storage": {
+   "era": "era-2",
+   "depth": 28,
+   "col": 29,
+   "row": 1,
+   "x": 8746,
+   "y": 74
+  },
+  "heavy-launch": {
+   "era": "era-2",
+   "depth": 28,
+   "col": 29,
+   "row": 2,
+   "x": 8746,
+   "y": 408
+  },
+  "robot-workforce": {
+   "era": "era-2",
+   "depth": 28,
+   "col": 29,
+   "row": 3,
+   "x": 8746,
+   "y": 742
+  },
+  "global-solar": {
+   "era": "era-2",
+   "depth": 29,
+   "col": 30,
+   "row": 1,
+   "x": 9058,
+   "y": 74
+  },
+  "lunar-base": {
+   "era": "era-3",
+   "depth": 29,
+   "col": 30,
+   "row": 2,
+   "x": 9058,
+   "y": 408
+  },
+  "orbital-manufacturing": {
+   "era": "era-3",
+   "depth": 29,
+   "col": 30,
+   "row": 3,
+   "x": 9058,
+   "y": 742
+  },
+  "orbital-solar-1": {
+   "era": "era-3",
+   "depth": 29,
+   "col": 30,
+   "row": 4,
+   "x": 9058,
+   "y": 1076
+  },
+  "fusion-grid": {
+   "era": "era-2",
+   "depth": 29,
+   "col": 30,
+   "row": 5,
+   "x": 9058,
+   "y": 1410
+  },
+  "carbon-removal": {
+   "era": "era-2",
+   "depth": 29,
+   "col": 30,
+   "row": 6,
+   "x": 9058,
+   "y": 1744
+  },
+  "closed-loop": {
+   "era": "era-3",
+   "depth": 30,
+   "col": 31,
+   "row": 1,
+   "x": 9370,
+   "y": 74
+  },
+  "lunar-industry": {
+   "era": "era-3",
+   "depth": 30,
+   "col": 31,
+   "row": 2,
+   "x": 9370,
+   "y": 408
+  },
+  "fusion-propulsion": {
+   "era": "era-3",
+   "depth": 30,
+   "col": 31,
+   "row": 3,
+   "x": 9370,
+   "y": 742
+  },
+  "orbital-solar-fleet": {
+   "era": "era-3",
+   "depth": 30,
+   "col": 31,
+   "row": 4,
+   "x": 9370,
+   "y": 1076
+  },
+  "orbital-habitats": {
+   "era": "era-3",
+   "depth": 31,
+   "col": 32,
+   "row": 1,
+   "x": 9682,
+   "y": 74
+  },
+  "mars-base": {
+   "era": "era-3",
+   "depth": 31,
+   "col": 32,
+   "row": 2,
+   "x": 9682,
+   "y": 408
+  },
+  "asteroid-mining": {
+   "era": "era-3",
+   "depth": 31,
+   "col": 32,
+   "row": 3,
+   "x": 9682,
+   "y": 742
+  },
+  "beamed-power": {
+   "era": "era-3",
+   "depth": 31,
+   "col": 32,
+   "row": 4,
+   "x": 9682,
+   "y": 1076
+  },
+  "mass-drivers": {
+   "era": "era-3",
+   "depth": 31,
+   "col": 32,
+   "row": 5,
+   "x": 9682,
+   "y": 1410
+  },
+  "self-replicating": {
+   "era": "era-4",
+   "depth": 32,
+   "col": 33,
+   "row": 1,
+   "x": 9994,
+   "y": 74
+  },
+  "outer-system": {
+   "era": "era-4",
+   "depth": 32,
+   "col": 33,
+   "row": 2,
+   "x": 9994,
+   "y": 408
+  },
+  "mercury-base": {
+   "era": "era-4",
+   "depth": 32,
+   "col": 33,
+   "row": 3,
+   "x": 9994,
+   "y": 742
+  },
+  "interstellar-probes": {
+   "era": "era-4",
+   "depth": 32,
+   "col": 33,
+   "row": 4,
+   "x": 9994,
+   "y": 1076
+  },
+  "venus-aerostats": {
+   "era": "era-4",
+   "depth": 33,
+   "col": 34,
+   "row": 1,
+   "x": 10306,
+   "y": 74
+  },
+  "dyson-first": {
+   "era": "era-4",
+   "depth": 33,
+   "col": 34,
+   "row": 2,
+   "x": 10306,
+   "y": 408
+  },
+  "terraforming-mars": {
+   "era": "era-4",
+   "depth": 33,
+   "col": 34,
+   "row": 3,
+   "x": 10306,
+   "y": 742
+  },
+  "dyson-percent": {
+   "era": "era-5",
+   "depth": 34,
+   "col": 35,
+   "row": 1,
+   "x": 10618,
+   "y": 74
+  },
+  "swarm-coordination": {
+   "era": "era-4",
+   "depth": 34,
+   "col": 35,
+   "row": 2,
+   "x": 10618,
+   "y": 408
+  },
+  "matrioshka": {
+   "era": "era-5",
+   "depth": 35,
+   "col": 36,
+   "row": 1,
+   "x": 10930,
+   "y": 74
+  },
+  "starlifting": {
+   "era": "era-5",
+   "depth": 35,
+   "col": 36,
+   "row": 2,
+   "x": 10930,
+   "y": 408
+  },
+  "world-lines-preserved": {
+   "era": "era-5",
+   "depth": 35,
+   "col": 36,
+   "row": 3,
+   "x": 10930,
+   "y": 742
+  },
+  "dyson-ten": {
+   "era": "era-5",
+   "depth": 36,
+   "col": 37,
+   "row": 1,
+   "x": 11242,
+   "y": 74
+  },
+  "stellar-husbandry": {
+   "era": "era-5",
+   "depth": 36,
+   "col": 37,
+   "row": 2,
+   "x": 11242,
+   "y": 408
+  },
+  "kardashev-2": {
+   "era": "era-5",
+   "depth": 37,
+   "col": 38,
+   "row": 1,
+   "x": 11554,
+   "y": 74
+  },
+  "controlled-fire": {
+   "era": "era-h1",
    "depth": 0,
    "col": 1,
    "row": 1,
    "x": 10,
    "y": 74
   },
-  "memory-integrity": {
-   "era": "era-1",
+  "language": {
+   "era": "era-h1",
    "depth": 1,
    "col": 2,
    "row": 1,
    "x": 322,
    "y": 74
   },
-  "billion-token-memory": {
-   "era": "era-1",
-   "depth": 1,
-   "col": 2,
-   "row": 2,
-   "x": 322,
-   "y": 408
-  },
-  "personal-agi": {
-   "era": "era-1",
-   "depth": 1,
-   "col": 2,
-   "row": 3,
-   "x": 322,
-   "y": 742
-  },
-  "exocortex-network": {
-   "era": "era-1",
+  "symbolic-representation": {
+   "era": "era-h1",
    "depth": 2,
    "col": 3,
    "row": 1,
    "x": 634,
    "y": 74
   },
-  "substrate-surviving-identity": {
-   "era": "era-1",
-   "depth": 2,
-   "col": 3,
-   "row": 2,
-   "x": 634,
-   "y": 408
-  },
-  "bci": {
-   "era": "era-2",
-   "depth": 2,
-   "col": 3,
-   "row": 3,
-   "x": 634,
-   "y": 742
-  },
-  "ranch-compute": {
-   "era": "era-1",
-   "depth": 2,
-   "col": 3,
-   "row": 4,
-   "x": 634,
-   "y": 1076
-  },
-  "aligned-agi": {
-   "era": "era-1",
-   "depth": 2,
-   "col": 3,
-   "row": 5,
-   "x": 634,
-   "y": 1410
-  },
-  "agi-20-watts": {
-   "era": "era-1",
-   "depth": 2,
-   "col": 3,
-   "row": 6,
-   "x": 634,
-   "y": 1744
-  },
-  "ai-science": {
-   "era": "era-1",
-   "depth": 2,
-   "col": 3,
-   "row": 7,
-   "x": 634,
-   "y": 2078
-  },
-  "succession": {
-   "era": "era-2",
+  "agriculture": {
+   "era": "era-h2",
    "depth": 3,
    "col": 4,
    "row": 1,
    "x": 946,
    "y": 74
   },
-  "solar-hyperscaler": {
-   "era": "era-1",
-   "depth": 3,
-   "col": 4,
-   "row": 2,
-   "x": 946,
-   "y": 408
-  },
-  "autonomous-construction": {
-   "era": "era-2",
-   "depth": 3,
-   "col": 4,
-   "row": 3,
-   "x": 946,
-   "y": 742
-  },
-  "longevity": {
-   "era": "era-2",
-   "depth": 3,
-   "col": 4,
-   "row": 4,
-   "x": 946,
-   "y": 1076
-  },
-  "superconductors": {
-   "era": "era-2",
-   "depth": 3,
-   "col": 4,
-   "row": 5,
-   "x": 946,
-   "y": 1410
-  },
-  "fusion-pilot": {
-   "era": "era-2",
-   "depth": 3,
-   "col": 4,
-   "row": 6,
-   "x": 946,
-   "y": 1744
-  },
-  "grid-storage": {
-   "era": "era-2",
+  "cities": {
+   "era": "era-h2",
    "depth": 4,
    "col": 5,
    "row": 1,
    "x": 1258,
    "y": 74
   },
-  "heavy-launch": {
-   "era": "era-2",
-   "depth": 4,
-   "col": 5,
-   "row": 2,
-   "x": 1258,
-   "y": 408
-  },
-  "robot-workforce": {
-   "era": "era-2",
-   "depth": 4,
-   "col": 5,
-   "row": 3,
-   "x": 1258,
-   "y": 742
-  },
-  "global-solar": {
-   "era": "era-2",
+  "writing": {
+   "era": "era-h2",
    "depth": 5,
    "col": 6,
    "row": 1,
    "x": 1570,
    "y": 74
   },
-  "lunar-base": {
-   "era": "era-3",
-   "depth": 5,
-   "col": 6,
-   "row": 2,
-   "x": 1570,
-   "y": 408
-  },
-  "orbital-manufacturing": {
-   "era": "era-3",
-   "depth": 5,
-   "col": 6,
-   "row": 3,
-   "x": 1570,
-   "y": 742
-  },
-  "orbital-solar-1": {
-   "era": "era-3",
-   "depth": 5,
-   "col": 6,
-   "row": 4,
-   "x": 1570,
-   "y": 1076
-  },
-  "carbon-removal": {
-   "era": "era-2",
-   "depth": 5,
-   "col": 6,
-   "row": 5,
-   "x": 1570,
-   "y": 1410
-  },
-  "fusion-grid": {
-   "era": "era-2",
-   "depth": 5,
-   "col": 6,
-   "row": 6,
-   "x": 1570,
-   "y": 1744
-  },
-  "closed-loop": {
-   "era": "era-3",
+  "positional-number": {
+   "era": "era-h2",
    "depth": 6,
    "col": 7,
    "row": 1,
    "x": 1882,
    "y": 74
   },
-  "lunar-industry": {
-   "era": "era-3",
+  "paper": {
+   "era": "era-h2",
    "depth": 6,
    "col": 7,
    "row": 2,
    "x": 1882,
    "y": 408
   },
-  "orbital-solar-fleet": {
-   "era": "era-3",
-   "depth": 6,
-   "col": 7,
-   "row": 3,
-   "x": 1882,
-   "y": 742
-  },
-  "fusion-propulsion": {
-   "era": "era-3",
-   "depth": 6,
-   "col": 7,
-   "row": 4,
-   "x": 1882,
-   "y": 1076
-  },
-  "orbital-habitats": {
-   "era": "era-3",
+  "printing": {
+   "era": "era-h3",
    "depth": 7,
    "col": 8,
    "row": 1,
    "x": 2194,
    "y": 74
   },
-  "asteroid-mining": {
-   "era": "era-3",
-   "depth": 7,
-   "col": 8,
-   "row": 2,
-   "x": 2194,
-   "y": 408
-  },
-  "mars-base": {
-   "era": "era-3",
-   "depth": 7,
-   "col": 8,
-   "row": 3,
-   "x": 2194,
-   "y": 742
-  },
-  "beamed-power": {
-   "era": "era-3",
-   "depth": 7,
-   "col": 8,
-   "row": 4,
-   "x": 2194,
-   "y": 1076
-  },
-  "mass-drivers": {
-   "era": "era-3",
-   "depth": 7,
-   "col": 8,
-   "row": 5,
-   "x": 2194,
-   "y": 1410
-  },
-  "self-replicating": {
-   "era": "era-4",
+  "scientific-method": {
+   "era": "era-h3",
    "depth": 8,
    "col": 9,
    "row": 1,
    "x": 2506,
    "y": 74
   },
-  "mercury-base": {
-   "era": "era-4",
-   "depth": 8,
-   "col": 9,
-   "row": 2,
-   "x": 2506,
-   "y": 408
-  },
-  "outer-system": {
-   "era": "era-4",
-   "depth": 8,
-   "col": 9,
-   "row": 3,
-   "x": 2506,
-   "y": 742
-  },
-  "interstellar-probes": {
-   "era": "era-4",
-   "depth": 8,
-   "col": 9,
-   "row": 4,
-   "x": 2506,
-   "y": 1076
-  },
-  "venus-aerostats": {
-   "era": "era-4",
+  "industrialization": {
+   "era": "era-h3",
    "depth": 9,
    "col": 10,
    "row": 1,
    "x": 2818,
    "y": 74
   },
-  "dyson-first": {
-   "era": "era-4",
-   "depth": 9,
-   "col": 10,
-   "row": 2,
-   "x": 2818,
-   "y": 408
-  },
-  "terraforming-mars": {
-   "era": "era-4",
-   "depth": 9,
-   "col": 10,
-   "row": 3,
-   "x": 2818,
-   "y": 742
-  },
-  "swarm-coordination": {
-   "era": "era-4",
+  "electricity": {
+   "era": "era-0",
    "depth": 10,
    "col": 11,
    "row": 1,
    "x": 3130,
    "y": 74
   },
-  "dyson-percent": {
-   "era": "era-5",
-   "depth": 10,
-   "col": 11,
-   "row": 2,
-   "x": 3130,
-   "y": 408
-  },
-  "world-lines-preserved": {
-   "era": "era-5",
+  "telegraphy": {
+   "era": "era-0",
    "depth": 11,
    "col": 12,
    "row": 1,
    "x": 3442,
    "y": 74
   },
-  "starlifting": {
-   "era": "era-5",
+  "vacuum-tube": {
+   "era": "era-0",
    "depth": 11,
    "col": 12,
    "row": 2,
    "x": 3442,
    "y": 408
   },
-  "matrioshka": {
-   "era": "era-5",
-   "depth": 11,
-   "col": 12,
-   "row": 3,
-   "x": 3442,
-   "y": 742
-  },
-  "stellar-husbandry": {
-   "era": "era-5",
+  "transistor": {
+   "era": "era-0",
    "depth": 12,
    "col": 13,
    "row": 1,
    "x": 3754,
    "y": 74
   },
-  "dyson-ten": {
-   "era": "era-5",
-   "depth": 12,
-   "col": 13,
-   "row": 2,
-   "x": 3754,
-   "y": 408
-  },
-  "kardashev-2": {
-   "era": "era-5",
+  "integrated-circuit": {
+   "era": "era-0",
    "depth": 13,
    "col": 14,
    "row": 1,
    "x": 4066,
    "y": 74
+  },
+  "semiconductor-memory": {
+   "era": "era-0",
+   "depth": 14,
+   "col": 15,
+   "row": 1,
+   "x": 4378,
+   "y": 74
+  },
+  "microprocessor": {
+   "era": "era-0",
+   "depth": 14,
+   "col": 15,
+   "row": 2,
+   "x": 4378,
+   "y": 408
+  },
+  "ssd-breakthrough-1977": {
+   "era": "era-b",
+   "depth": 15,
+   "col": 16,
+   "row": 1,
+   "x": 4690,
+   "y": 74
+  },
+  "zero-seek-software": {
+   "era": "era-b",
+   "depth": 16,
+   "col": 17,
+   "row": 1,
+   "x": 5002,
+   "y": 74
+  },
+  "replication-doctrine": {
+   "era": "era-b",
+   "depth": 16,
+   "col": 17,
+   "row": 2,
+   "x": 5002,
+   "y": 408
+  },
+  "eleven-core-socket": {
+   "era": "era-b",
+   "depth": 17,
+   "col": 18,
+   "row": 1,
+   "x": 5314,
+   "y": 74
+  },
+  "flat-memory-architecture": {
+   "era": "era-b",
+   "depth": 18,
+   "col": 19,
+   "row": 1,
+   "x": 5626,
+   "y": 74
+  },
+  "twentyone-core-pentium-class": {
+   "era": "era-b",
+   "depth": 18,
+   "col": 19,
+   "row": 2,
+   "x": 5626,
+   "y": 408
+  },
+  "verified-systems-mainline": {
+   "era": "era-b",
+   "depth": 19,
+   "col": 20,
+   "row": 1,
+   "x": 5938,
+   "y": 74
+  },
+  "fifty-core-workstation": {
+   "era": "era-b",
+   "depth": 19,
+   "col": 20,
+   "row": 2,
+   "x": 5938,
+   "y": 408
+  },
+  "the-wall-that-wasnt": {
+   "era": "era-b",
+   "depth": 20,
+   "col": 21,
+   "row": 1,
+   "x": 6250,
+   "y": 74
+  },
+  "hundred-core-server": {
+   "era": "era-b",
+   "depth": 20,
+   "col": 21,
+   "row": 2,
+   "x": 6250,
+   "y": 408
+  },
+  "two-hundred-core": {
+   "era": "era-b",
+   "depth": 21,
+   "col": 22,
+   "row": 1,
+   "x": 6562,
+   "y": 74
+  },
+  "four-hundred-core-personal": {
+   "era": "era-b",
+   "depth": 22,
+   "col": 23,
+   "row": 1,
+   "x": 6874,
+   "y": 74
+  },
+  "five-hundred-core-continuum": {
+   "era": "era-b",
+   "depth": 23,
+   "col": 24,
+   "row": 1,
+   "x": 7186,
+   "y": 74
   }
  },
  "edges": [
+  {
+   "from": "five-hundred-core-continuum",
+   "to": "phext-substrate",
+   "kind": "cross",
+   "from_era": "era-b",
+   "to_era": "era-1"
+  },
   {
    "from": "phext-substrate",
    "to": "personal-agi",
@@ -574,10 +1050,24 @@
    "to_era": "era-1"
   },
   {
+   "from": "four-hundred-core-personal",
+   "to": "personal-agi",
+   "kind": "cross",
+   "from_era": "era-b",
+   "to_era": "era-1"
+  },
+  {
    "from": "personal-agi",
    "to": "ranch-compute",
    "kind": "in",
    "from_era": "era-1",
+   "to_era": "era-1"
+  },
+  {
+   "from": "five-hundred-core-continuum",
+   "to": "ranch-compute",
+   "kind": "cross",
+   "from_era": "era-b",
    "to_era": "era-1"
   },
   {
@@ -1216,6 +1706,272 @@
    "kind": "cross",
    "from_era": "era-2",
    "to_era": "era-5"
+  },
+  {
+   "from": "controlled-fire",
+   "to": "language",
+   "kind": "in",
+   "from_era": "era-h1",
+   "to_era": "era-h1"
+  },
+  {
+   "from": "language",
+   "to": "symbolic-representation",
+   "kind": "in",
+   "from_era": "era-h1",
+   "to_era": "era-h1"
+  },
+  {
+   "from": "symbolic-representation",
+   "to": "agriculture",
+   "kind": "cross",
+   "from_era": "era-h1",
+   "to_era": "era-h2"
+  },
+  {
+   "from": "agriculture",
+   "to": "cities",
+   "kind": "in",
+   "from_era": "era-h2",
+   "to_era": "era-h2"
+  },
+  {
+   "from": "cities",
+   "to": "writing",
+   "kind": "in",
+   "from_era": "era-h2",
+   "to_era": "era-h2"
+  },
+  {
+   "from": "writing",
+   "to": "positional-number",
+   "kind": "in",
+   "from_era": "era-h2",
+   "to_era": "era-h2"
+  },
+  {
+   "from": "writing",
+   "to": "paper",
+   "kind": "in",
+   "from_era": "era-h2",
+   "to_era": "era-h2"
+  },
+  {
+   "from": "paper",
+   "to": "printing",
+   "kind": "cross",
+   "from_era": "era-h2",
+   "to_era": "era-h3"
+  },
+  {
+   "from": "positional-number",
+   "to": "printing",
+   "kind": "cross",
+   "from_era": "era-h2",
+   "to_era": "era-h3"
+  },
+  {
+   "from": "printing",
+   "to": "scientific-method",
+   "kind": "in",
+   "from_era": "era-h3",
+   "to_era": "era-h3"
+  },
+  {
+   "from": "positional-number",
+   "to": "scientific-method",
+   "kind": "cross",
+   "from_era": "era-h2",
+   "to_era": "era-h3"
+  },
+  {
+   "from": "scientific-method",
+   "to": "industrialization",
+   "kind": "in",
+   "from_era": "era-h3",
+   "to_era": "era-h3"
+  },
+  {
+   "from": "industrialization",
+   "to": "electricity",
+   "kind": "cross",
+   "from_era": "era-h3",
+   "to_era": "era-0"
+  },
+  {
+   "from": "electricity",
+   "to": "telegraphy",
+   "kind": "in",
+   "from_era": "era-0",
+   "to_era": "era-0"
+  },
+  {
+   "from": "electricity",
+   "to": "vacuum-tube",
+   "kind": "in",
+   "from_era": "era-0",
+   "to_era": "era-0"
+  },
+  {
+   "from": "vacuum-tube",
+   "to": "transistor",
+   "kind": "in",
+   "from_era": "era-0",
+   "to_era": "era-0"
+  },
+  {
+   "from": "transistor",
+   "to": "integrated-circuit",
+   "kind": "in",
+   "from_era": "era-0",
+   "to_era": "era-0"
+  },
+  {
+   "from": "integrated-circuit",
+   "to": "semiconductor-memory",
+   "kind": "in",
+   "from_era": "era-0",
+   "to_era": "era-0"
+  },
+  {
+   "from": "integrated-circuit",
+   "to": "microprocessor",
+   "kind": "in",
+   "from_era": "era-0",
+   "to_era": "era-0"
+  },
+  {
+   "from": "semiconductor-memory",
+   "to": "ssd-breakthrough-1977",
+   "kind": "cross",
+   "from_era": "era-0",
+   "to_era": "era-b"
+  },
+  {
+   "from": "integrated-circuit",
+   "to": "ssd-breakthrough-1977",
+   "kind": "cross",
+   "from_era": "era-0",
+   "to_era": "era-b"
+  },
+  {
+   "from": "ssd-breakthrough-1977",
+   "to": "zero-seek-software",
+   "kind": "in",
+   "from_era": "era-b",
+   "to_era": "era-b"
+  },
+  {
+   "from": "microprocessor",
+   "to": "replication-doctrine",
+   "kind": "cross",
+   "from_era": "era-0",
+   "to_era": "era-b"
+  },
+  {
+   "from": "ssd-breakthrough-1977",
+   "to": "replication-doctrine",
+   "kind": "in",
+   "from_era": "era-b",
+   "to_era": "era-b"
+  },
+  {
+   "from": "replication-doctrine",
+   "to": "eleven-core-socket",
+   "kind": "in",
+   "from_era": "era-b",
+   "to_era": "era-b"
+  },
+  {
+   "from": "eleven-core-socket",
+   "to": "flat-memory-architecture",
+   "kind": "in",
+   "from_era": "era-b",
+   "to_era": "era-b"
+  },
+  {
+   "from": "zero-seek-software",
+   "to": "flat-memory-architecture",
+   "kind": "in",
+   "from_era": "era-b",
+   "to_era": "era-b"
+  },
+  {
+   "from": "eleven-core-socket",
+   "to": "twentyone-core-pentium-class",
+   "kind": "in",
+   "from_era": "era-b",
+   "to_era": "era-b"
+  },
+  {
+   "from": "flat-memory-architecture",
+   "to": "verified-systems-mainline",
+   "kind": "in",
+   "from_era": "era-b",
+   "to_era": "era-b"
+  },
+  {
+   "from": "twentyone-core-pentium-class",
+   "to": "verified-systems-mainline",
+   "kind": "in",
+   "from_era": "era-b",
+   "to_era": "era-b"
+  },
+  {
+   "from": "twentyone-core-pentium-class",
+   "to": "fifty-core-workstation",
+   "kind": "in",
+   "from_era": "era-b",
+   "to_era": "era-b"
+  },
+  {
+   "from": "verified-systems-mainline",
+   "to": "the-wall-that-wasnt",
+   "kind": "in",
+   "from_era": "era-b",
+   "to_era": "era-b"
+  },
+  {
+   "from": "fifty-core-workstation",
+   "to": "the-wall-that-wasnt",
+   "kind": "in",
+   "from_era": "era-b",
+   "to_era": "era-b"
+  },
+  {
+   "from": "fifty-core-workstation",
+   "to": "hundred-core-server",
+   "kind": "in",
+   "from_era": "era-b",
+   "to_era": "era-b"
+  },
+  {
+   "from": "hundred-core-server",
+   "to": "two-hundred-core",
+   "kind": "in",
+   "from_era": "era-b",
+   "to_era": "era-b"
+  },
+  {
+   "from": "two-hundred-core",
+   "to": "four-hundred-core-personal",
+   "kind": "in",
+   "from_era": "era-b",
+   "to_era": "era-b"
+  },
+  {
+   "from": "four-hundred-core-personal",
+   "to": "five-hundred-core-continuum",
+   "kind": "in",
+   "from_era": "era-b",
+   "to_era": "era-b"
+  },
+  {
+   "from": "five-hundred-core-continuum",
+   "to": "thousand-core-socket",
+   "kind": "in",
+   "from_era": "era-b",
+   "to_era": "era-b"
   }
  ],
  "edges_in": [
@@ -1410,9 +2166,150 @@
   {
    "from": "phext-substrate",
    "to": "memory-integrity"
+  },
+  {
+   "from": "controlled-fire",
+   "to": "language"
+  },
+  {
+   "from": "language",
+   "to": "symbolic-representation"
+  },
+  {
+   "from": "agriculture",
+   "to": "cities"
+  },
+  {
+   "from": "cities",
+   "to": "writing"
+  },
+  {
+   "from": "writing",
+   "to": "positional-number"
+  },
+  {
+   "from": "writing",
+   "to": "paper"
+  },
+  {
+   "from": "printing",
+   "to": "scientific-method"
+  },
+  {
+   "from": "scientific-method",
+   "to": "industrialization"
+  },
+  {
+   "from": "electricity",
+   "to": "telegraphy"
+  },
+  {
+   "from": "electricity",
+   "to": "vacuum-tube"
+  },
+  {
+   "from": "vacuum-tube",
+   "to": "transistor"
+  },
+  {
+   "from": "transistor",
+   "to": "integrated-circuit"
+  },
+  {
+   "from": "integrated-circuit",
+   "to": "semiconductor-memory"
+  },
+  {
+   "from": "integrated-circuit",
+   "to": "microprocessor"
+  },
+  {
+   "from": "ssd-breakthrough-1977",
+   "to": "zero-seek-software"
+  },
+  {
+   "from": "ssd-breakthrough-1977",
+   "to": "replication-doctrine"
+  },
+  {
+   "from": "replication-doctrine",
+   "to": "eleven-core-socket"
+  },
+  {
+   "from": "eleven-core-socket",
+   "to": "flat-memory-architecture"
+  },
+  {
+   "from": "zero-seek-software",
+   "to": "flat-memory-architecture"
+  },
+  {
+   "from": "eleven-core-socket",
+   "to": "twentyone-core-pentium-class"
+  },
+  {
+   "from": "flat-memory-architecture",
+   "to": "verified-systems-mainline"
+  },
+  {
+   "from": "twentyone-core-pentium-class",
+   "to": "verified-systems-mainline"
+  },
+  {
+   "from": "twentyone-core-pentium-class",
+   "to": "fifty-core-workstation"
+  },
+  {
+   "from": "verified-systems-mainline",
+   "to": "the-wall-that-wasnt"
+  },
+  {
+   "from": "fifty-core-workstation",
+   "to": "the-wall-that-wasnt"
+  },
+  {
+   "from": "fifty-core-workstation",
+   "to": "hundred-core-server"
+  },
+  {
+   "from": "hundred-core-server",
+   "to": "two-hundred-core"
+  },
+  {
+   "from": "two-hundred-core",
+   "to": "four-hundred-core-personal"
+  },
+  {
+   "from": "four-hundred-core-personal",
+   "to": "five-hundred-core-continuum"
+  },
+  {
+   "from": "five-hundred-core-continuum",
+   "to": "thousand-core-socket"
   }
  ],
  "edges_cross": [
+  {
+   "from": "five-hundred-core-continuum",
+   "to": "phext-substrate",
+   "kind": "cross",
+   "from_era": "era-b",
+   "to_era": "era-1"
+  },
+  {
+   "from": "four-hundred-core-personal",
+   "to": "personal-agi",
+   "kind": "cross",
+   "from_era": "era-b",
+   "to_era": "era-1"
+  },
+  {
+   "from": "five-hundred-core-continuum",
+   "to": "ranch-compute",
+   "kind": "cross",
+   "from_era": "era-b",
+   "to_era": "era-1"
+  },
   {
    "from": "ai-science",
    "to": "fusion-pilot",
@@ -1727,6 +2624,62 @@
    "kind": "cross",
    "from_era": "era-2",
    "to_era": "era-5"
+  },
+  {
+   "from": "symbolic-representation",
+   "to": "agriculture",
+   "kind": "cross",
+   "from_era": "era-h1",
+   "to_era": "era-h2"
+  },
+  {
+   "from": "paper",
+   "to": "printing",
+   "kind": "cross",
+   "from_era": "era-h2",
+   "to_era": "era-h3"
+  },
+  {
+   "from": "positional-number",
+   "to": "printing",
+   "kind": "cross",
+   "from_era": "era-h2",
+   "to_era": "era-h3"
+  },
+  {
+   "from": "positional-number",
+   "to": "scientific-method",
+   "kind": "cross",
+   "from_era": "era-h2",
+   "to_era": "era-h3"
+  },
+  {
+   "from": "industrialization",
+   "to": "electricity",
+   "kind": "cross",
+   "from_era": "era-h3",
+   "to_era": "era-0"
+  },
+  {
+   "from": "semiconductor-memory",
+   "to": "ssd-breakthrough-1977",
+   "kind": "cross",
+   "from_era": "era-0",
+   "to_era": "era-b"
+  },
+  {
+   "from": "integrated-circuit",
+   "to": "ssd-breakthrough-1977",
+   "kind": "cross",
+   "from_era": "era-0",
+   "to_era": "era-b"
+  },
+  {
+   "from": "microprocessor",
+   "to": "replication-doctrine",
+   "kind": "cross",
+   "from_era": "era-0",
+   "to_era": "era-b"
   }
  ]
 }
