@@ -756,3 +756,165 @@ the closing verification for FIX-1, as with EE 1548/1550/1552
 — with the difference that the acceptance intent it should
 judge against is now the floored framing above, already
 passing in an independent real-browser run.
+
+---
+
+## Prehistory extension — the trunk, the 1977 fork, and the branch (EE 1951–1953, 2026-12-01)
+
+Task 30.10.8/12.10.16/10.11.15 (Will's direction, relayed 2026-12-01;
+parent tree task 32.5.10/7.5.10/6.5.9). The tree now runs from
+controlled fire to the 2130 endpoint: **264 nodes, 10 eras, 82
+anchors + 182 subs** (subs unchanged). Derivation tool:
+`extend_tree.py` (in the repo), from the 2 kW successor
+`d6553d63…` to the prehistory successor:
+
+- tree.json sha256 `1e050edb7e9cb631e4f37e50a9302df38f15da09bd6c1474b474342a88849a75`
+- layout.json sha256 `b411743c552fbfb699489701b13ada93dfc5c696ca72fed576a5773ce5827582`
+- page index.html sha256 `3c35f898c4f1bf2bff6ce66233530e0e8a8b54678fdfe1c71e9050740a036743`
+  (595,986 chars; 598,903 bytes on the wire)
+
+### What was added
+
+- **Trunk — 18 nodes** (Eras −III, −II, −I, 0; all spine, grounding
+  demonstrated-elsewhere): controlled fire (−400000) → language →
+  symbolic representation → agriculture → cities → writing →
+  positional number and zero → paper → printing → the scientific
+  method → industrialization → electricity → telegraphy → vacuum
+  tube → transistor → integrated circuit → semiconductor memory →
+  microprocessor (1977). The dependency chain 1977 computing
+  actually stands on; each node's criterion is a checkable
+  historical condition in the tree's falsifiable form.
+- **Branch point — 1 node**: `ssd-breakthrough-1977` (1977–1984).
+  Solid-state storage arrives at scale in 1977, on the fabrication
+  curve semiconductor memory was already riding; the seek-bound,
+  spinning-rust era never happens. From 1977 the branch replaces
+  actual history — the actual post-1977 industry is not modelled.
+- **Branch — 13 nodes** (Era β, all spine:false — the tree's
+  existing branch marking): zero-seek software; the replication
+  doctrine; eleven-core socket (1985, 11 cores); flat memory
+  architecture (no cache towers); twenty-one-core Pentium-class
+  (1992, 21); complexity spent on real problems (verified systems
+  mainline); fifty-core workstation (2001, 50); the wall that
+  wasn't (2004 passed without a power wall); hundred-core server
+  (2008, 96); two-hundred-core (2016, 202); four-hundred-core
+  personal (2023, 400); the 500-core continuum (2026, 500);
+  thousand-core socket (2033, 1000).
+- **The growth law, stated in the tree** (`compute_model`):
+  cores(year) = 11 × 2^((year − 1985) / 7.38). Will's anchors are
+  the spec (≈11 cores 386-class, ≈21 Pentium-class, ≈500 in 2026,
+  1,000 by 2033); the single exponential fits them within ~5%
+  (law: 11 / 21 / 517 / 998). Basis printed in the model and on the
+  page: the transistor budget doubles ~biennially, but the branch
+  spends it three ways — replication, the memory fabric and fast
+  storage that feed the cores, per-core capability — and
+  replication takes the residual; no transistor is ever spent on
+  speculation machinery or cache hierarchies, so the residual is
+  large and steady.
+- **Joins — the only edits to pre-existing nodes** (additive
+  prereqs, so the branch is the soil Era I grows from):
+  `phext-substrate` ← `five-hundred-core-continuum`,
+  `personal-agi` ← `four-hundred-core-personal`,
+  `ranch-compute` ← `five-hundred-core-continuum`.
+  extend_tree.py asserts at derivation: every other field of all
+  232 pre-existing nodes unchanged, and **all 232 pre-existing
+  coordinates byte-stable** under R9 recomputation.
+
+### Validator (check_tree.py) — state and rule changes
+
+Green over the extended tree except the **three pre-existing R10
+power-claim conflicts** (solar-hyperscaler, orbital-solar-1,
+dyson-first) — proven pre-existing by running the same validator
+against the predecessor tree, where they fail identically; they
+remain Will's data call, untouched. Rule changes, recorded in
+LOGIC.md §14 with rationale: **R3** window floor 2027 → −1000000
+(the floor was the old tree's scope, not a law of the model; the
+2130 ceiling still binds); **R9** Volume axis is signed (it was
+always start − 2026; pre-2027 starts make it negative — no existing
+coordinate changes) and the Library axis is eras-list position,
+with new eras appended (Libraries 6–10) so existing coordinates
+never move — page display order is by band start; **R14 (new)**:
+every `cores` field and every compute_model anchor must sit
+within 10% of the stated law at its year. The critical path is now
+40 deep and runs the whole arc: fire → … → semiconductor memory →
+ssd-breakthrough-1977 → replication doctrine → … →
+five-hundred-core-continuum → phext-substrate → personal-agi → …
+→ kardashev-2.
+
+### Layout and page
+
+Single plane regenerated: **11,812 × 2,392, depths 0..37, 82
+tiles, 134 edges** (78 in-era, 56 cross-era). Era depth spans stay
+compact (Era I 24–27, Era β 15–24, Era 0 10–14) because Era I
+stands on the branch via the joins. Page changes in build_civ.py:
+era tabs and axis bars in chronological order; BCE-aware window
+formatting in tiles and drawer ("400,000–100,000 BCE"); the
+compute law printed in the quantified-spine section; all counts
+(264 steps, 82 anchors, 10 eras) computed from the tree, never
+hard-coded; the template-token and fixture assertions all pass.
+Era list as shipped: Era −III Fire, Word, and Sign
+(400,000–30,000 BCE) · Era −II Field, City, and Script (10,000
+BCE–1150) · Era −I Print, Method, and Steam (1440–1850) · Era 0
+The Electric Century (1800–1977) · Era β The Road Not Taken
+(1977–2033) · Eras I–V unchanged.
+
+### Real-browser acceptance (cdp-accept2.js, headless Chromium on
+aletheia-core, intents computed independently from layout.json)
+
+- Local build: **ALL PASS at 1920×1048, 1920×985, and 1280×800**
+  (86 checks at 1920×985).
+- Live URL after deploy: **ALL PASS at 1920×1048 and 1920×985**.
+- Coverage: all ten era jumps settle on intent (settled camera ==
+  intent, rendered transform == camera, span padded inside,
+  vertically centered, readable scale); whole-plan fit frames the
+  ENTIRE extended plane (fire tile at depth 0 and kardashev-2 tile
+  at depth 37 both inside the frame); rapid II→II→III, fit, 1:1
+  (first tile is now controlled-fire), and focus regressions; the
+  traversal block walks fire → … → 1977 fork → branch → Era I
+  through the page's own DATA (27 prereq links verified in the
+  shipped bytes) and selectNode centering; zero page exceptions.
+- Instrument notes, recorded not smoothed: (1) the Playwright
+  headless shell used in EE 1554 is absent from the hub's current
+  cache, so the full chromium build ran headless=new; it applies
+  exactly 143 px less height than requested (measured at three
+  sizes), so run-accept2.sh launches at H+143 and the geometry
+  assertion stays meaningful — all intent math uses the measured
+  viewport regardless. (2) Era β is the widest era (10 depth
+  columns, 3,056 px): its jump lands at s = 0.5668, the width fit —
+  the readable floor is min(JUMP_MIN, width fit) by the EE 1553
+  design, and era-b's floor IS the width fit; tiles measure 172 px
+  tall there (~4× whole-plan fit), and the acceptance's
+  readability proxy relaxes 175 → 160 only for width-bound eras.
+  (3) At 1280×800 the whole-plan fit reaches the page's VPMIN
+  clamp (raw fit 0.0991 → settled 0.1000, centering computed at
+  the raw scale): the acceptance's fit intent now models the
+  page's clampCam exactly as it already did for era jumps; the
+  containment check confirms the plane still frames whole.
+
+### Landing
+
+Commit `582203d98c109d13f7410c5f4c1bb80b1f577d4b` on
+wbic16/singularity-watch@exo (fast-forward from d40b637 via the
+hub checkout of record ~/sw-techtree; files: tech-tree/tree.json,
+layout.json, index.html, build_civ.py, layout_plane.py,
+check_tree.py, LOGIC.md, extend_tree.py, cdp-accept2.js).
+Deployed by the EE 1450 mechanics: awsbox
+/source/singularity-watch fast-forwarded 1e045d4 → 582203d,
+on-box hashes verified (tree 1e050edb…, page 3c35f898…), claims
+service restarted (loads the 264 node ids; production store
+absent — F10 clean). One deploy blocker, diagnosed and resolved
+on evidence: the first FF aborted on a dirty working tree —
+`fonts/Emise.woff2` locally modified on awsbox; its sha256
+(6e9d3540…) proved byte-identical to the incoming committed
+version (placed by the font programme's own Nov 30 deploy), so
+the working copy was checked out and the merge proceeded; no
+bytes were lost or changed by the resolution. External
+verification (raw bytes from aletheia-core):
+https://singularitywatch.org/tech-tree/ returns 598,903 bytes,
+sha256 3c35f898… — byte-identical to the built artifact. Markers:
+82 tiles, 1 viewport, 10 era bars, 10 era tabs, 266 data-showtree,
+__PAGE_JS__ 0, addEventListener 29, footer "One-plane layout ·
+EE 1951", "of 264 steps", "Seed: 2,000 W in 2027".
+
+Unchanged opens: the public claims leg still awaits Will's nginx
+/tech-tree/api/ proxy step; R10's three node power claims remain
+Will's data call.
