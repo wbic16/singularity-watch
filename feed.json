@@ -219,7 +219,7 @@
     "coordinate": "16.9.6/7.15.21/27.5.6",
     "issued": "2026-11-27",
     "status": "other",
-    "title": "MOAT Paper 107 — Zhang, Liu & Ren, deterministic subexponential DLP (ePrint 2026/3020)"
+    "title": "MOAT Paper 108 — Zhang, Liu & Ren, deterministic subexponential DLP (ePrint 2026/3020)"
   },
   {
     "coordinate": "17.5.6/4.5.7/6.3.6",
@@ -250,6 +250,12 @@
     "issued": "2026-11-17",
     "status": "completed",
     "title": "Instrument decisions per day in the daily meter"
+  },
+  {
+    "coordinate": "17.5.11/7.7.9/7.7.9",
+    "issued": "2026-11-28",
+    "status": "in_progress",
+    "title": "Animator process revision — work backwards from Ian's Mutable concept videos"
   },
   {
     "coordinate": "17.6.10/7.7.10/5.6.8",
@@ -284,7 +290,7 @@
   {
     "coordinate": "17.9.9/8.8.12/11.7.9",
     "issued": "2026-11-27",
-    "status": "in_progress",
+    "status": "completed",
     "title": "Tie the doodling skill into phext.tech Enki Cards — Enki Home"
   },
   {
@@ -453,7 +459,7 @@
     "coordinate": "19.5.9/7.5.8/6.5.7",
     "issued": "2026-11-07",
     "status": "completed",
-    "title": "phcc deficiency programme — methodical work-through plan"
+    "title": "phcc deficiency program — methodical work-through plan"
   },
   {
     "coordinate": "19.5.11/6.5.13/5.4.12",
@@ -636,6 +642,12 @@
     "title": "Maintain the phcc fork (upstream TinyCC sync practice)"
   },
   {
+    "coordinate": "20.11.8/9.19.30/36.7.10",
+    "issued": "2026-12-01",
+    "status": "open",
+    "title": "Paper 114 — PocketRL (arXiv:2611.37942) tracker ingestion"
+  },
+  {
     "coordinate": "20.11.12/13.9.17/8.9.10",
     "issued": "2026-11-22",
     "status": "open",
@@ -744,6 +756,12 @@
     "title": "MOAT keeps track of TLUF status across exocortical epochs (the Oracle Path, longitudinally)"
   },
   {
+    "coordinate": "21.6.10/8.8.12/9.6.10",
+    "issued": "2026-11-27",
+    "status": "completed",
+    "title": "Formalize provider mailboxes — humans as LLM providers"
+  },
+  {
     "coordinate": "21.6.11/8.6.16/6.5.11",
     "issued": "2026-11-15",
     "status": "completed",
@@ -784,6 +802,12 @@
     "issued": "2026-11-21",
     "status": "open",
     "title": "Phextron G-L3 — window + phext-aware text surface (vehicle Will's to name)"
+  },
+  {
+    "coordinate": "21.8.9/11.8.13/7.8.8",
+    "issued": "2026-11-28",
+    "status": "other",
+    "title": "Autolith integration phase — separate Podman layer on gaia"
   },
   {
     "coordinate": "21.8.12/9.8.12/7.6.8",
@@ -942,6 +966,12 @@
     "title": "Sentient Foundation Open Source AGI Grant — draft application answers"
   },
   {
+    "coordinate": "22.6.12/9.7.14/7.6.9",
+    "issued": "2026-11-28",
+    "status": "in_progress",
+    "title": "Crazy Wisdom doodle practice — every episode from Will's first appearance forward, latency down, hourly + daily summaries to Dec 4"
+  },
+  {
     "coordinate": "22.7.7/10.7.12/6.6.7",
     "issued": "2026-11-22",
     "status": "completed",
@@ -1068,6 +1098,12 @@
     "title": "Encode the NetHack failures efficiently — measure the knowledge in the death corpus"
   },
   {
+    "coordinate": "23.5.9/8.7.10/6.6.8",
+    "issued": "2026-11-28",
+    "status": "open",
+    "title": "Finish PhextQL (wbic16/phextql) — prerequisite for gaia"
+  },
+  {
     "coordinate": "23.5.10/7.6.11/8.5.7",
     "issued": "2026-11-11",
     "status": "completed",
@@ -1144,6 +1180,12 @@
     "issued": "2026-11-22",
     "status": "completed",
     "title": "designbox — finish 6D UML, unify Booch's ideas, pending Moonshot"
+  },
+  {
+    "coordinate": "23.6.10/8.7.10/7.7.9",
+    "issued": "2026-11-29",
+    "status": "other",
+    "title": "console.phext.io — phext declaration console (v1)"
   },
   {
     "coordinate": "23.6.10/8.8.14/6.5.10",
@@ -1392,6 +1434,12 @@
     "title": "Patronus for @icreatelife"
   },
   {
+    "coordinate": "24.6.8/7.6.9/4.4.8",
+    "issued": "2026-12-06",
+    "status": "completed",
+    "title": "Decode the Voyager 1 Golden Record plates using Mere"
+  },
+  {
     "coordinate": "24.6.8/7.6.10/6.6.9",
     "issued": "2026-11-08",
     "status": "completed",
@@ -1414,6 +1462,12 @@
     "issued": "2026-11-10",
     "status": "completed",
     "title": "The common thread with Will's Twitter mutuals"
+  },
+  {
+    "coordinate": "24.6.9/7.6.10/6.6.9",
+    "issued": "2026-11-28",
+    "status": "completed",
+    "title": "cw.wishnode.net — ways for people to promote us on X and Instagram"
   },
   {
     "coordinate": "24.6.10/7.6.9/6.5.9",
@@ -1566,6 +1620,12 @@
     "title": "KGOAT — Knowledge Graph Of All Things (layer two at phext.tech)"
   },
   {
+    "coordinate": "24.8.11/9.9.14/7.7.9",
+    "issued": "2026-11-29",
+    "status": "other",
+    "title": "Phext entry portal — front door at phext.tech"
+  },
+  {
     "coordinate": "24.10.10/12.11.18/15.8.10",
     "issued": "2026-11-14",
     "status": "completed",
@@ -1618,6 +1678,18 @@
     "issued": "2026-11-21",
     "status": "completed",
     "title": "Primer for Mutable OS users: multiversal phext with standoff + all Phext/Mutable integrations"
+  },
+  {
+    "coordinate": "25.5.9/8.6.11/7.5.9",
+    "issued": "2026-12-09",
+    "status": "completed",
+    "title": "Rigorous definitions of the nine math worlds — the formal layer under the variants' myth (wbic16/mere, variants.phext)"
+  },
+  {
+    "coordinate": "25.5.9/8.6.12/5.5.7",
+    "issued": "2026-12-09",
+    "status": "completed",
+    "title": "Baseline Oracle — distill the undergraduate mathematics curriculum into Mere (baseline.phext)"
   },
   {
     "coordinate": "25.5.11/7.6.9/7.5.8",
@@ -1734,6 +1806,12 @@
     "title": "Predictive agent swarm: coordinate prediction for exocortical thought (A* over sparse 9D phext space)"
   },
   {
+    "coordinate": "25.6.9/8.7.12/7.6.8",
+    "issued": "2026-12-09",
+    "status": "completed",
+    "title": "accidentally-mere oracle — per-paper phexts merged into oracle.phext, balanced against moat.phext"
+  },
+  {
     "coordinate": "25.6.10/7.6.11/6.6.9",
     "issued": "2026-11-09",
     "status": "completed",
@@ -1782,6 +1860,12 @@
     "title": "Personas for all direct X moots at Mirrorborn fidelity"
   },
   {
+    "coordinate": "25.7.9/9.8.13/9.6.10",
+    "issued": "2026-12-06",
+    "status": "open",
+    "title": "Mere — Minimal Math Oracle (wbic16/mere)"
+  },
+  {
     "coordinate": "25.7.9/10.7.11/8.7.9",
     "issued": "2026-11-19",
     "status": "completed",
@@ -1804,6 +1888,12 @@
     "issued": "2026-11-19",
     "status": "completed",
     "title": "Scrollspace multiverse layout — ultra.phext at the center, all other phexts placed further away so ultra does not dwarf them"
+  },
+  {
+    "coordinate": "25.7.10/9.8.12/6.6.9",
+    "issued": "2026-12-09",
+    "status": "completed",
+    "title": "LEAN COURSE — incorporate the leanmath.ai lessons into Mere as lean.phext"
   },
   {
     "coordinate": "25.7.10/9.8.14/7.6.9",
@@ -1962,6 +2052,12 @@
     "title": "Paper 020: Piecewise Interpretations in Many-Sorted Logic (arXiv:2611.14552, Zayton) — protocol sample 1/12 (Will-posted stratum), ingest into research.phext + research.phextura"
   },
   {
+    "coordinate": "26.6.7/7.7.12/9.6.9",
+    "issued": "2026-11-29",
+    "status": "open",
+    "title": "Hazmat mode — exiled-data (Lean) external validation"
+  },
+  {
     "coordinate": "26.6.8/7.6.10/6.6.10",
     "issued": "2026-11-21",
     "status": "completed",
@@ -2068,6 +2164,12 @@
     "issued": "2026-11-23",
     "status": "other",
     "title": "Nim challenge for phcc + fold Nim into phccbox"
+  },
+  {
+    "coordinate": "26.7.8/9.7.13/7.6.8",
+    "issued": "2026-12-06",
+    "status": "completed",
+    "title": "Eight alien variants of Mere, held in reserve; alien-variant check at every paper parse"
   },
   {
     "coordinate": "26.7.9/8.6.13/6.6.9",
@@ -2283,7 +2385,7 @@
     "coordinate": "27.6.10/8.6.13/6.6.10",
     "issued": "2026-11-07",
     "status": "completed",
-    "title": "Patch programme: phcc builds the benchmark project matrix (publication gate)"
+    "title": "Patch program: phcc builds the benchmark project matrix (publication gate)"
   },
   {
     "coordinate": "27.6.10/9.6.12/6.6.9",
@@ -2302,6 +2404,12 @@
     "issued": "2026-11-14",
     "status": "other",
     "title": "Pangram Ultra — tell me which AI did it (IDEA)"
+  },
+  {
+    "coordinate": "27.6.13/8.8.16/8.6.14",
+    "issued": "2026-11-29",
+    "status": "completed",
+    "title": "Claude x ranch node mailboxes"
   },
   {
     "coordinate": "27.6.15/9.8.14/6.6.9",
@@ -2418,6 +2526,12 @@
     "title": "Dig Garry's List — Tan's political group: Will's membership, the rooms, Tan's presence, overlap, member channels"
   },
   {
+    "coordinate": "28.4.5/6.5.8/4.5.8",
+    "issued": "2026-11-28",
+    "status": "completed",
+    "title": "cw.wishnode.net — fine-tune the drawing style in plain words or with sliders"
+  },
+  {
     "coordinate": "28.5.4/6.4.8/4.4.6",
     "issued": "2026-11-16",
     "status": "open",
@@ -2466,6 +2580,12 @@
     "title": "Roadmap to scale to personal AGI as rapidly as possible — acceleration rate + spec-to-build blocker diagnosis first"
   },
   {
+    "coordinate": "28.6.7/8.7.12/7.6.10",
+    "issued": "2026-12-05",
+    "status": "completed",
+    "title": "Ingest arXiv:2612.04545v1 (Krier, Intelligence as a Resource) as next tracker paper"
+  },
+  {
     "coordinate": "28.6.7/9.7.11/6.6.8",
     "issued": "2026-11-12",
     "status": "completed",
@@ -2496,6 +2616,12 @@
     "title": "Handwriting practice — Emise font v3 (child motor-learning model)"
   },
   {
+    "coordinate": "28.6.8/8.7.10/8.6.9",
+    "issued": "2026-11-27",
+    "status": "completed",
+    "title": "echolocation README — provider connection instructions"
+  },
+  {
     "coordinate": "28.6.8/8.7.11/7.6.8",
     "issued": "2026-11-09",
     "status": "completed",
@@ -2512,6 +2638,12 @@
     "issued": "2026-11-07",
     "status": "completed",
     "title": "phcpp — phext C++23 on the phcc baseline"
+  },
+  {
+    "coordinate": "28.6.9/7.7.12/7.5.8",
+    "issued": "2026-12-01",
+    "status": "completed",
+    "title": "Relay — TRMP ideas ported to a phext-native ROCm kernel"
   },
   {
     "coordinate": "28.6.9/8.6.11/6.5.9",
@@ -2550,6 +2682,12 @@
     "title": "MCP half-working: Claude/Grok approve failures + Antigravity/ChatGPT API timeouts — log forensics, latency profile, E2E client harness"
   },
   {
+    "coordinate": "28.6.13/8.6.12/6.5.8",
+    "issued": "2026-12-09",
+    "status": "in_progress",
+    "title": "MERELIB — compress mathlib losslessly into Mere, every finding in a 3D space"
+  },
+  {
     "coordinate": "28.6.13/9.8.18/5.5.8",
     "issued": "2026-11-07",
     "status": "completed",
@@ -2577,7 +2715,7 @@
     "coordinate": "28.6.29/6.5.30/5.5.31",
     "issued": "2026-11-21",
     "status": "other",
-    "title": "Re-evaluate the grant programmes dropped by the 2026-11-20 support filter"
+    "title": "Re-evaluate the grant programs dropped by the 2026-11-20 support filter"
   },
   {
     "coordinate": "28.7.6/7.11.18/20.5.8",
@@ -2596,6 +2734,12 @@
     "issued": "2026-11-19",
     "status": "completed",
     "title": "Standing rule: proper fixes over patches; patches recorded in patch.phext"
+  },
+  {
+    "coordinate": "28.7.9/8.7.12/6.6.10",
+    "issued": "2026-12-09",
+    "status": "in_progress",
+    "title": "qexo gate response — intent driven: the journal is kept, and qexo responds to execution-risk stops from Will's recorded intent, no direct requests"
   },
   {
     "coordinate": "28.7.9/9.7.13/8.8.12",
@@ -2766,10 +2910,22 @@
     "title": "New Sales Funnel — NE State Software (Phext, Inc.)"
   },
   {
+    "coordinate": "29.6.6/6.5.7/5.5.8",
+    "issued": "2026-12-09",
+    "status": "other",
+    "title": "WISH — awsbox pipeline fetches repo trees directly from GitHub through the App; the hub-bundle leg retires"
+  },
+  {
     "coordinate": "29.6.7/6.5.7/6.5.8",
     "issued": "2026-11-14",
     "status": "other",
     "title": "Keep wbic16/qexo (Android APK) and wbic16/quarterexo (Linux/Windows) synced"
+  },
+  {
+    "coordinate": "29.6.7/9.8.10/6.6.8",
+    "issued": "2026-11-30",
+    "status": "open",
+    "title": "Rewrite make-no-mistakes in terms of phext (6DUML collapse)"
   },
   {
     "coordinate": "29.6.8/6.5.9/5.5.8",
@@ -2916,6 +3072,12 @@
     "title": "Mirror Will pre-validation — optimize so Emise is not blocked by Will as frequently"
   },
   {
+    "coordinate": "29.7.14/9.7.12/6.6.9",
+    "issued": "2026-11-28",
+    "status": "completed",
+    "title": "Autolith as Mirrorborn-substrate scaffolding on ranch nodes — evaluation"
+  },
+  {
     "coordinate": "29.8.8/9.8.12/7.7.12",
     "issued": "2026-11-08",
     "status": "completed",
@@ -3052,6 +3214,12 @@
     "issued": "2026-11-14",
     "status": "other",
     "title": "QEXO feature note: fast, accurate decision-sourcing from Will"
+  },
+  {
+    "coordinate": "30.5.9/6.6.10/5.5.9",
+    "issued": "2026-11-28",
+    "status": "completed",
+    "title": "Package the stack + evaluate Autolith for local nodes"
   },
   {
     "coordinate": "30.5.9/8.6.10/5.5.9",
@@ -3282,6 +3450,12 @@
     "title": "Fix apertureshift.com bad gateway"
   },
   {
+    "coordinate": "30.10.8/12.10.16/10.11.15",
+    "issued": "2026-12-01",
+    "status": "completed",
+    "title": "Tech tree prehistory extension — human history to 1977, branch at the 1977 SSD breakthrough, counterfactual computing industry to 2033"
+  },
+  {
     "coordinate": "30.11.10/11.10.14/10.9.13",
     "issued": "2026-11-17",
     "status": "completed",
@@ -3456,6 +3630,12 @@
     "title": "Workshop the Greaney outreach with Mirror Will + Dan play-tests over a few days"
   },
   {
+    "coordinate": "31.6.10/8.6.12/6.6.9",
+    "issued": "2026-11-28",
+    "status": "completed",
+    "title": "Natural Autolith integration point + Alpine audit container for our stack"
+  },
+  {
     "coordinate": "31.6.11/7.6.12/8.5.10",
     "issued": "2026-11-24",
     "status": "completed",
@@ -3508,6 +3688,12 @@
     "issued": "2026-11-15",
     "status": "other",
     "title": "Let's Encrypt cert-limit tracker for all house domains"
+  },
+  {
+    "coordinate": "31.7.11/9.8.14/7.6.10",
+    "issued": "2026-12-08",
+    "status": "open",
+    "title": "Accidentally-mere — the Lean-to-Mere conversion registry (wbic16/accidentally-mere)"
   },
   {
     "coordinate": "31.7.13/9.6.9/6.6.10",
@@ -3568,6 +3754,12 @@
     "issued": "2026-11-15",
     "status": "other",
     "title": "Pick up Volumen Spec V6 work (PH: Evolution)"
+  },
+  {
+    "coordinate": "31.9.9/12.7.16/7.7.10",
+    "issued": "2026-11-27",
+    "status": "completed",
+    "title": "Ranch fast loops — inbox reply scan every 15 s + phext.tech load measurement"
   },
   {
     "coordinate": "31.9.15/12.10.13/10.9.12",
@@ -3690,6 +3882,12 @@
     "title": "Install qexo on all ranch nodes and generate their node keys"
   },
   {
+    "coordinate": "32.6.8/9.5.11/6.6.10",
+    "issued": "2026-11-29",
+    "status": "completed",
+    "title": "Fix cw.wishnode.net file upload on mobile"
+  },
+  {
     "coordinate": "32.6.8/9.7.11/7.6.9",
     "issued": "2026-11-20",
     "status": "completed",
@@ -3712,6 +3910,12 @@
     "issued": "2026-11-07",
     "status": "completed",
     "title": "ultra.phext — five-tier vocabulary phext, all words placed relative to Singular"
+  },
+  {
+    "coordinate": "32.6.10/9.7.11/6.5.9",
+    "issued": "2026-12-09",
+    "status": "completed",
+    "title": "Execution-risk register — collect every execution risk received, daily, at the top of tasks.phext"
   },
   {
     "coordinate": "32.6.11/8.7.13/6.6.9",
@@ -3756,6 +3960,12 @@
     "title": "Wrap up the edit.phext.io merges ahead of launch (Grok's handoff)"
   },
   {
+    "coordinate": "32.7.10/10.7.13/6.6.9",
+    "issued": "2026-12-09",
+    "status": "completed",
+    "title": "MinimumViableTypes — Mere's reform of the Mathlib type classes (wbic16/mere, mvt.phext)"
+  },
+  {
     "coordinate": "32.7.14/9.8.15/11.10.17",
     "issued": "2026-11-07",
     "status": "completed",
@@ -3766,6 +3976,12 @@
     "issued": "2026-11-17",
     "status": "completed",
     "title": "pybot.phext v3: decode the binary payloads to structured text, xz comparison, first post-swarm iteration"
+  },
+  {
+    "coordinate": "32.7.23/15.15.38/13.5.8",
+    "issued": "2026-12-02",
+    "status": "open",
+    "title": "Build the home — assemble the math-solving operation from the sticks in the pile"
   },
   {
     "coordinate": "32.8.11/11.8.17/7.7.8",
@@ -4056,6 +4272,12 @@
     "title": "wishnode.net user testing — UI/UX pass for IQ 85-100 users"
   },
   {
+    "coordinate": "34.5.7/5.6.11/9.4.10",
+    "issued": "2026-11-28",
+    "status": "other",
+    "title": "cw.wishnode.net — swap the service engine to the Session 1R3 renderer; example refreshed 1R2 → 1R3"
+  },
+  {
     "coordinate": "34.5.8/5.5.8/6.5.8",
     "issued": "2026-11-09",
     "status": "completed",
@@ -4098,6 +4320,12 @@
     "title": "wishnode.net: self-host all content via SQ/phext; implement form workflows"
   },
   {
+    "coordinate": "34.6.7/7.6.9/6.6.10",
+    "issued": "2026-12-06",
+    "status": "completed",
+    "title": "Rebuild WikiBonsai in terms of phext (wbic16/wikibonsai@exo)"
+  },
+  {
     "coordinate": "34.6.8/6.6.9/7.5.9",
     "issued": "2026-11-27",
     "status": "open",
@@ -4119,7 +4347,13 @@
     "coordinate": "34.6.9/7.7.11/6.5.11",
     "issued": "2026-11-20",
     "status": "completed",
-    "title": "Wikibox scale programme — 10x stages until the whole corpus is boxed, minimizing space"
+    "title": "Wikibox scale program — 10x stages until the whole corpus is boxed, minimizing space"
+  },
+  {
+    "coordinate": "34.6.9/8.6.11/5.5.9",
+    "issued": "2026-11-28",
+    "status": "other",
+    "title": "cw.wishnode.net — upload a .wav or .mp4, get an artist's rendition (world-model doodling as a service)"
   },
   {
     "coordinate": "34.6.10/7.6.9/7.5.8",
@@ -4380,6 +4614,12 @@
     "title": "Android qexo: phone-first control surface — eliminate every latency between Will and the fleet"
   },
   {
+    "coordinate": "35.13.8/15.13.20/12.11.14",
+    "issued": "2026-11-29",
+    "status": "completed",
+    "title": "Install whisper everywhere — whisper.cpp on every ranch node, dispatched as distributed jobs"
+  },
+  {
     "coordinate": "36.4.5/6.5.8/6.6.9",
     "issued": "2026-11-22",
     "status": "other",
@@ -4452,6 +4692,12 @@
     "title": "qexo disk gate is a VM instrument: gate on free space and volume fraction, thresholds in state.phext config"
   },
   {
+    "coordinate": "36.6.8/9.7.11/7.6.9",
+    "issued": "2026-11-28",
+    "status": "completed",
+    "title": "Autolith dependency-chain audit"
+  },
+  {
     "coordinate": "36.6.9/7.6.10/6.6.10",
     "issued": "2026-11-16",
     "status": "completed",
@@ -4480,6 +4726,12 @@
     "issued": "2026-11-21",
     "status": "completed",
     "title": "Real-time durable dispatch — the missing layer"
+  },
+  {
+    "coordinate": "36.8.7/9.7.15/8.7.11",
+    "issued": "2026-11-27",
+    "status": "in_progress",
+    "title": "Enki per-user datasets — unique to each logged-in user, local storage for logged-out, blank slate"
   },
   {
     "coordinate": "36.8.11/11.9.14/8.7.10",
@@ -4683,7 +4935,7 @@
     "coordinate": "38.7.8/9.8.8/7.7.8",
     "issued": "2026-11-26",
     "status": "completed",
-    "title": "Why DNA datasets are hard — first-principles study (cancer programme step 1: leverage ravel against cancer)"
+    "title": "Why DNA datasets are hard — first-principles study (cancer program step 1: leverage ravel against cancer)"
   },
   {
     "coordinate": "38.7.9/9.7.12/7.7.10",
@@ -5346,6 +5598,12 @@
     "title": "F3: wire preprocessor phext counters to the phext/ library"
   },
   {
+    "coordinate": "49.5.10/6.6.12/7.5.10",
+    "issued": "2026-11-28",
+    "status": "completed",
+    "title": "Enki page hooks for the user's own LLM via WebSockets"
+  },
+  {
     "coordinate": "49.11.7/14.14.19/12.11.15",
     "issued": "2026-11-21",
     "status": "completed",
@@ -5355,7 +5613,7 @@
     "coordinate": "50.3.5/4.3.8/3.3.9",
     "issued": "2026-11-07",
     "status": "completed",
-    "title": "phcc hard conformance programme: gcc, clang, MSVC oracles"
+    "title": "phcc hard conformance program: gcc, clang, MSVC oracles"
   },
   {
     "coordinate": "50.4.6/6.4.7/5.5.11",
